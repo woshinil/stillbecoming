@@ -15,6 +15,7 @@ collections:
     fields:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "种子" }
       - { label: "来源链接", name: "source", widget: "string", required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
@@ -27,6 +28,8 @@ collections:
     fields:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "分类", name: "category", widget: "string", default: "世界规则" }
+      - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
       - { label: "正文", name: "body", widget: "markdown" }
 
   - name: "notes"
@@ -37,6 +40,7 @@ collections:
     fields:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "种子" }
       - { label: "标签", name: "tag", widget: "string", required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
