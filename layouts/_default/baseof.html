@@ -1,24 +1,42 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode | default "zh-cn" }}">
+<html lang="{{ .Site.LanguageCode | default "zh-cn" }}" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
   <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+    })();
+  </script>
   <link rel="stylesheet" href="{{ "style.css" | relURL }}">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>
-      <nav class="site-nav" aria-label="主导航">
-        {{ $current := . }}
-        {{ range .Site.Menus.main }}
-          <a href="{{ .URL | relURL }}"{{ if or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }} class="active"{{ end }}>{{ .Name }}</a>
-        {{ end }}
-      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="header-btn" type="button" aria-label="切换白天或黑夜模式">白天</button>
+        <button id="menu-toggle" class="header-btn" type="button" aria-label="打开导航菜单" aria-expanded="false">☰ 菜单</button>
+      </div>
     </div>
   </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="side-drawer" class="side-drawer" aria-label="侧边导航">
+    <div class="drawer-header">
+      <span>导航</span>
+      <button id="drawer-close" class="header-btn" type="button" aria-label="关闭菜单">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      {{ $current := . }}
+      {{ range .Site.Menus.main }}
+        <a href="{{ .URL | relURL }}"{{ if or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }} class="active"{{ end }}>{{ .Name }}</a>
+      {{ end }}
+    </nav>
+  </aside>
 
   <main class="container">
     {{ block "main" . }}{{ end }}
@@ -29,5 +47,43 @@
       © {{ now.Format "2006" }} {{ .Site.Title }}
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("theme-toggle");
+      var menuBtn = document.getElementById("menu-toggle");
+      var closeBtn = document.getElementById("drawer-close");
+      var drawer = document.getElementById("side-drawer");
+      var backdrop = document.getElementById("drawer-backdrop");
+
+      function syncThemeText() {
+        var current = root.getAttribute("data-theme") || "dark";
+        if (themeBtn) themeBtn.textContent = current === "dark" ? "白天" : "黑夜";
+      }
+
+      syncThemeText();
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = (root.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("theme", next);
+          syncThemeText();
+        });
+      }
+
+      function setDrawer(open) {
+        if (!drawer || !backdrop) return;
+        drawer.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+        if (menuBtn) menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      if (menuBtn) menuBtn.addEventListener("click", function () { setDrawer(true); });
+      if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
+      if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+    })();
+  </script>
 </body>
 </html>
