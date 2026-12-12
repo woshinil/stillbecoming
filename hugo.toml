@@ -1,7 +1,8 @@
 baseURL = "https://stillbecoming.cv/"
 languageCode = "zh-cn"
 title = "Still Becoming"
-buildFuture = true
+timeZone = "Asia/Shanghai"
+
 
 
 [params]
