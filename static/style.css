@@ -1,4 +1,18 @@
-:root {
+:root,
+[data-theme="dark"] {
+  --bg: #14191B;
+  --surface: #1C2326;
+  --surface-soft: #222B2E;
+  --text: #E6ECEA;
+  --muted: #9AA7A5;
+  --border: #2C3639;
+  --accent: #6BA3A6;
+  --accent-soft: rgba(107, 163, 166, 0.14);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, Georgia, serif;
+}
+
+[data-theme="light"] {
   --bg: #F7F8F6;
   --surface: #FFFFFF;
   --surface-soft: #EFF2EE;
@@ -7,21 +21,6 @@
   --border: #DCE2DD;
   --accent: #2F6466;
   --accent-soft: rgba(47, 100, 102, 0.09);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", SimSun, Georgia, serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14191B;
-    --surface: #1C2326;
-    --surface-soft: #222B2E;
-    --text: #E6ECEA;
-    --muted: #9AA7A5;
-    --border: #2C3639;
-    --accent: #6BA3A6;
-    --accent-soft: rgba(107, 163, 166, 0.14);
-  }
 }
 
 *, *::before, *::after {
@@ -39,6 +38,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.75;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3, .brand {
@@ -65,7 +65,7 @@ a:hover {
 
 .site-header {
   border-bottom: 1px solid var(--border);
-  padding: 1.1rem 0;
+  padding: 1rem 0;
 }
 
 .header-inner {
@@ -73,7 +73,6 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  flex-wrap: wrap;
 }
 
 .brand {
@@ -86,24 +85,101 @@ a:hover {
   color: var(--accent);
 }
 
-.site-nav {
+.header-actions {
   display: flex;
-  gap: 1.1rem;
-  font-size: 0.92rem;
+  align-items: center;
+  gap: 0.55rem;
 }
 
-.site-nav a {
+.header-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.header-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+  z-index: 90;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 240px;
+  max-width: 78vw;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  z-index: 100;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
   color: var(--muted);
 }
 
-.site-nav a.active,
-.site-nav a:hover {
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.drawer-nav a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.96rem;
+}
+
+.drawer-nav a:hover,
+.drawer-nav a.active {
+  background: var(--accent-soft);
   color: var(--accent);
   text-decoration: none;
 }
 
 main {
-  padding: 2rem 0 3.2rem;
+  padding: 1.75rem 0 3.2rem;
   min-height: calc(100vh - 140px);
 }
 
@@ -111,8 +187,8 @@ main {
   font-size: 0.96rem;
   line-height: 1.75;
   color: var(--muted);
-  margin: 0 0 2rem;
-  padding-bottom: 1.4rem;
+  margin: 0 0 1.6rem;
+  padding-bottom: 1.35rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -187,17 +263,14 @@ main {
   font-weight: 500;
 }
 
-.section-label {
+.section-label,
+.note-tag {
   color: var(--muted);
 }
 
 .source-link {
   color: var(--accent);
   font-size: 0.82rem;
-}
-
-.note-tag {
-  color: var(--muted);
 }
 
 .ai-summary,
