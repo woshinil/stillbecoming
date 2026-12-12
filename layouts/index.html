@@ -1,0 +1,19 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="hero-intro">
+    {{ .Content }}
+  </div>
+
+  <div class="entry-grid">
+    <a class="entry-card" href="{{ "/ai/" | relURL }}">
+      <h2>AI 情报 →</h2>
+      <p>按日期整理的 AI 动态与来源链接。</p>
+    </a>
+
+    <a class="entry-card" href="{{ "/world/" | relURL }}">
+      <h2>世界观资料 →</h2>
+      <p>按分类整理的世界设定与背景档案。</p>
+    </a>
+  </div>
+</section>
+{{ end }}
