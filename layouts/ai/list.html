@@ -1,0 +1,32 @@
+{{ define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div>{{ . }}</div>{{ end }}
+</header>
+
+<ul class="ai-list">
+  {{ range .Pages.ByDate.Reverse }}
+    {{ $src := .Params.source | default .Params.source_url | default .Params.link }}
+    <li class="ai-item">
+      <a class="ai-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      <div class="ai-meta">
+        {{ if not .Date.IsZero }}
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+        {{ end }}
+        {{ with $src }}
+          <a class="source-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">来源链接 ↗</a>
+        {{ end }}
+      </div>
+      {{ with .Params.summary }}
+        <p class="ai-summary">{{ . }}</p>
+      {{ else }}
+        {{ with .Summary }}
+          <p class="ai-summary">{{ . | plainify | truncate 120 }}</p>
+        {{ end }}
+      {{ end }}
+    </li>
+  {{ else }}
+    <li>暂无情报条目。</li>
+  {{ end }}
+</ul>
+{{ end }}
