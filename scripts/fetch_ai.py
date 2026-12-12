@@ -163,7 +163,6 @@ def main():
                 f'---\n'
                 f'title: "{final_title}"\n'
                 f'date: {today}\n'
-                f'status: "种子"\n'
                 f'source: "{entry["link"]}"\n'
                 f'summary: "{final_summary}"\n'
                 f'---\n\n'
