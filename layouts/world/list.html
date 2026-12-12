@@ -12,7 +12,10 @@
       <h2>{{ .Key }}</h2>
       <ul class="world-list">
         {{ range .Pages }}
-          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+          <li>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <span class="status-badge">{{ .Params.status | default "种子" }}</span>
+          </li>
         {{ end }}
       </ul>
     </section>
@@ -24,7 +27,10 @@
       <h2>未分类</h2>
       <ul class="world-list">
         {{ range $uncat }}
-          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+          <li>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <span class="status-badge">{{ .Params.status | default "种子" }}</span>
+          </li>
         {{ end }}
       </ul>
     </section>
