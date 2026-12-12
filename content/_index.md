@@ -2,4 +2,4 @@
 title: "首页"
 ---
 
-你好，这里是 Still Becoming——记录我的 AI 情报与世界观设定。
+嗨，这里是 Still Becoming——用来记录查询到的 AI 热点，我思索的世界观设定以及我的随笔。
