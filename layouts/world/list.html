@@ -1,0 +1,33 @@
+{{ define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div>{{ . }}</div>{{ end }}
+</header>
+
+{{ if eq (len .Pages) 0 }}
+  <p>暂无世界观资料。</p>
+{{ else }}
+  {{ range .Pages.GroupByParam "category" }}
+    <section class="world-group">
+      <h2>{{ .Key }}</h2>
+      <ul class="world-list">
+        {{ range .Pages }}
+          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+
+  {{ $uncat := where .Pages "Params.category" nil }}
+  {{ if gt (len $uncat) 0 }}
+    <section class="world-group">
+      <h2>未分类</h2>
+      <ul class="world-list">
+        {{ range $uncat }}
+          <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}
+{{ end }}
