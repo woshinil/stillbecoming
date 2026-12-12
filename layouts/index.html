@@ -1,24 +1,60 @@
 {{ define "main" }}
+<style>
+  .season-banner {
+    margin: 0 0 1.35rem;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+  }
+  .season-banner img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    height: auto;
+    object-fit: cover;
+  }
+  @media (min-width: 640px) {
+    .season-banner img {
+      aspect-ratio: 2 / 1;
+      object-fit: cover;
+      object-position: center 40%;
+    }
+  }
+</style>
+
 <section class="hero">
+  <div class="season-banner">
+    <img
+      id="season-img"
+      src="{{ "/season-winter.webp" | relURL }}"
+      alt="四季风景油画"
+      onerror="this.onerror=null;this.src='{{ "/season-winter.webp" | relURL }}';"
+    />
+  </div>
+  <script>
+    (function () {
+      var m = new Date().getMonth() + 1;
+      var s = (m >= 3 && m <= 5) ? "spring" : (m >= 6 && m <= 8) ? "summer" : (m >= 9 && m <= 11) ? "autumn" : "winter";
+      var el = document.getElementById("season-img");
+      if (el && s !== "winter") el.src = "/season-" + s + ".webp";
+    })();
+  </script>
+
   <div class="hero-intro">
     {{ .Content }}
   </div>
 
-  <div class="entry-grid">
-    <a class="entry-card" href="{{ "/ai/" | relURL }}">
-      <h2>AI 情报 →</h2>
-      <p>追踪前沿动态与关键信号，附原始来源。</p>
-    </a>
+  <div style="border-left: 3px solid var(--accent); background: var(--surface); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin-bottom: 1.25rem;">
+    <div style="font-size: 0.88rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.3rem;">
+      <span>在追踪：AI 领域的前沿信号与工具演进</span>
+      <span>在构建：工业化现代修仙世界观档案</span>
+      <span>在读：随笔与尚未定型的想法</span>
+    </div>
+  </div>
 
-    <a class="entry-card" href="{{ "/world/" | relURL }}">
-      <h2>世界观资料 →</h2>
-      <p>按分类沉淀的设定、规则与档案。</p>
-    </a>
-
-    <a class="entry-card" href="{{ "/notes/" | relURL }}">
-      <h2>随笔 →</h2>
-      <p>日常思考、片段记录与未完待续的想法。</p>
-    </a>
+  <div style="font-size: 0.86rem; color: var(--muted); margin-bottom: 2.2rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--border);">
+    GitHub：<a href="https://github.com/woshinil" target="_blank" rel="noopener noreferrer">github.com/woshinil</a>
   </div>
 </section>
 
@@ -31,7 +67,8 @@
       <li class="recent-item">
         <a class="recent-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
         <div class="recent-meta">
-          {{ with .CurrentSection }}<span class="recent-badge">{{ .Title }}</span>{{ end }}
+          <span class="status-badge">{{ .Params.status | default "种子" }}</span>
+          {{ with .CurrentSection }}<span class="section-label">{{ .Title }}</span>{{ end }}
           {{ if not .Date.IsZero }}
             <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
           {{ end }}
