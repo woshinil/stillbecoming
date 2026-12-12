@@ -7,13 +7,38 @@
   <div class="entry-grid">
     <a class="entry-card" href="{{ "/ai/" | relURL }}">
       <h2>AI 情报 →</h2>
-      <p>按日期整理的 AI 动态与来源链接。</p>
+      <p>追踪前沿动态与关键信号，附原始来源。</p>
     </a>
 
     <a class="entry-card" href="{{ "/world/" | relURL }}">
       <h2>世界观资料 →</h2>
-      <p>按分类整理的世界设定与背景档案。</p>
+      <p>按分类沉淀的设定、规则与档案。</p>
+    </a>
+
+    <a class="entry-card" href="{{ "/notes/" | relURL }}">
+      <h2>随笔 →</h2>
+      <p>日常思考、片段记录与未完待续的想法。</p>
     </a>
   </div>
 </section>
+
+{{ $recent := first 5 (where .Site.RegularPages "Section" "in" (slice "ai" "world" "notes")).ByDate.Reverse }}
+{{ if gt (len $recent) 0 }}
+<section class="recent-section">
+  <h2 class="section-heading">最近更新</h2>
+  <ul class="recent-list">
+    {{ range $recent }}
+      <li class="recent-item">
+        <a class="recent-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <div class="recent-meta">
+          {{ with .CurrentSection }}<span class="recent-badge">{{ .Title }}</span>{{ end }}
+          {{ if not .Date.IsZero }}
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          {{ end }}
+        </div>
+      </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
 {{ end }}
