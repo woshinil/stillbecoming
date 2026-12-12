@@ -1,9 +1,11 @@
 baseURL = "https://stillbecoming.cv/"
 languageCode = "zh-cn"
 title = "Still Becoming"
+buildFuture = true
+
 
 [params]
-  description = "持续生长中的我的空间：搜集的AI 情报、自己想的世界观设定以及随笔记录。"
+  description = "持续成长中的世界：ai搜集整合的AI热点、自己想的世界观设定以及随笔记录。"
 
 [[menus.main]]
   name = "首页"
@@ -11,7 +13,7 @@ title = "Still Becoming"
   weight = 10
 
 [[menus.main]]
-  name = "AI 情报"
+  name = "AI 热点"
   pageRef = "/ai"
   weight = 20
 
