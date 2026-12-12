@@ -1,4 +1,4 @@
-<span class="status-badge">{{ .Params.status | default "种子" }}</span>
+{{ with .Params.status }}<span class="status-badge">{{ . }}</span>{{ end }}
 {{ if not .Date.IsZero }}
   <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
 {{ end }}
