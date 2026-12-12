@@ -1,0 +1,21 @@
+baseURL = "https://stillbecoming.cv/"
+languageCode = "zh-cn"
+title = "Still Becoming"
+
+[params]
+  description = "个人空间：AI 情报与世界观资料。"
+
+[[menus.main]]
+  name = "首页"
+  pageRef = "/"
+  weight = 10
+
+[[menus.main]]
+  name = "AI 情报"
+  pageRef = "/ai"
+  weight = 20
+
+[[menus.main]]
+  name = "世界观"
+  pageRef = "/world"
+  weight = 30
