@@ -64,7 +64,6 @@ a:hover {
 }
 
 .site-header {
-  border-bottom: 1px solid var(--border);
   padding: 1rem 0;
 }
 
@@ -179,21 +178,59 @@ a:hover {
 }
 
 main {
-  padding: 1.75rem 0 3.2rem;
+  padding: 1.5rem 0 3.2rem;
   min-height: calc(100vh - 140px);
+}
+
+.season-banner {
+  margin: 24px 0 1.4rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.season-banner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  height: auto;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .season-banner img {
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    object-position: center 40%;
+  }
 }
 
 .hero-intro {
   font-size: 0.96rem;
   line-height: 1.75;
   color: var(--muted);
-  margin: 0 0 1.6rem;
-  padding-bottom: 1.35rem;
-  border-bottom: 1px solid var(--border);
+  margin: 0 0 1.5rem;
 }
 
 .hero-intro p {
   margin: 0;
+}
+
+.coords-block {
+  border-left: 2px solid var(--accent);
+  padding: 0.15rem 0 0.15rem 0.95rem;
+  margin-bottom: 1.35rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.social-line {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 2.6rem;
 }
 
 .section-heading {
@@ -202,7 +239,19 @@ main {
   margin: 0 0 1rem;
 }
 
-.recent-list,
+.recent-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.recent-item {
+  padding: 0.65rem 0;
+}
+
 .ai-list,
 .notes-list {
   list-style: none;
@@ -213,7 +262,6 @@ main {
   gap: 0.9rem;
 }
 
-.recent-item,
 .ai-item,
 .note-item {
   padding: 1rem 1.15rem;
