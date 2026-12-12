@@ -3,7 +3,7 @@ languageCode = "zh-cn"
 title = "Still Becoming"
 
 [params]
-  description = "个人空间：AI 情报与世界观资料。"
+  description = "持续生长中的我的空间：搜集的AI 情报、自己想的世界观设定以及随笔记录。"
 
 [[menus.main]]
   name = "首页"
@@ -19,3 +19,8 @@ title = "Still Becoming"
   name = "世界观"
   pageRef = "/world"
   weight = 30
+
+[[menus.main]]
+  name = "随笔"
+  pageRef = "/notes"
+  weight = 40
