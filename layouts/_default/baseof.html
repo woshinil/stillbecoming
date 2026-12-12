@@ -1,3 +1,5 @@
+「<link rel="stylesheet" href="{{ "style.css" | relURL }}?v={{ now.Unix }}">」
+- - - - - - - - - - - - - - -
 <!DOCTYPE html>
 <html lang="{{ .Site.LanguageCode | default "zh-cn" }}" data-theme="dark">
 <head>
@@ -14,7 +16,7 @@
       if (meta) meta.setAttribute("content", saved === "dark" ? "#14191B" : "#F7F8F6");
     })();
   </script>
-  <link rel="stylesheet" href="{{ "style.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "style.css" | relURL }}?v={{ now.Unix }}">
 </head>
 <body>
   <header class="site-header">
