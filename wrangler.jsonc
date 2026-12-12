@@ -1,0 +1,12 @@
+{
+  "name": "stillbecoming",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "build": {
+    "command": "hugo build --gc --minify"
+  },
+  "workers_dev": true
+}
