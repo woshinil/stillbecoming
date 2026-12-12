@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="theme-color-meta" name="theme-color" content="#14191B">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
   <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
   <script>
     (function () {
       var saved = localStorage.getItem("theme") || "dark";
       document.documentElement.setAttribute("data-theme", saved);
+      var meta = document.getElementById("theme-color-meta");
+      if (meta) meta.setAttribute("content", saved === "dark" ? "#14191B" : "#F7F8F6");
     })();
   </script>
   <link rel="stylesheet" href="{{ "style.css" | relURL }}">
@@ -52,24 +55,26 @@
     (function () {
       var root = document.documentElement;
       var themeBtn = document.getElementById("theme-toggle");
+      var themeMeta = document.getElementById("theme-color-meta");
       var menuBtn = document.getElementById("menu-toggle");
       var closeBtn = document.getElementById("drawer-close");
       var drawer = document.getElementById("side-drawer");
       var backdrop = document.getElementById("drawer-backdrop");
 
-      function syncThemeText() {
+      function syncTheme() {
         var current = root.getAttribute("data-theme") || "dark";
         if (themeBtn) themeBtn.textContent = current === "dark" ? "白天" : "黑夜";
+        if (themeMeta) themeMeta.setAttribute("content", current === "dark" ? "#14191B" : "#F7F8F6");
       }
 
-      syncThemeText();
+      syncTheme();
 
       if (themeBtn) {
         themeBtn.addEventListener("click", function () {
           var next = (root.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
           root.setAttribute("data-theme", next);
           localStorage.setItem("theme", next);
-          syncThemeText();
+          syncTheme();
         });
       }
 
