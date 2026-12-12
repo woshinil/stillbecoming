@@ -1,10 +1,12 @@
 {{ define "main" }}
 <style>
+  .site-header {
+    border-bottom: none;
+  }
   .season-banner {
-    margin: 0 0 1.35rem;
+    margin: 24px 0 1.4rem;
     border-radius: 10px;
     overflow: hidden;
-    border: 1px solid var(--border);
     background: var(--surface-soft);
   }
   .season-banner img {
@@ -20,6 +22,35 @@
       object-fit: cover;
       object-position: center 40%;
     }
+  }
+  .hero-intro {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 1.5rem;
+  }
+  .coords-block {
+    border-left: 2px solid var(--accent);
+    padding: 0.15rem 0 0.15rem 0.95rem;
+    margin-bottom: 1.35rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .social-line {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-bottom: 2.6rem;
+  }
+  .recent-list {
+    gap: 0.25rem;
+  }
+  .recent-item {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.65rem 0;
   }
 </style>
 
@@ -45,15 +76,13 @@
     {{ .Content }}
   </div>
 
-  <div style="border-left: 3px solid var(--accent); background: var(--surface); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin-bottom: 1.25rem;">
-    <div style="font-size: 0.88rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.3rem;">
-      <span>在追踪：AI 领域的前沿信号与工具演进</span>
-      <span>在构建：工业化现代修仙世界观档案</span>
-      <span>在读：随笔与尚未定型的想法</span>
-    </div>
+  <div class="coords-block">
+    <span>在追踪：AI 领域的前沿信号与工具演进</span>
+    <span>在构建：工业化现代修仙世界观档案</span>
+    <span>在写：随笔与尚未定型的想法</span>
   </div>
 
-  <div style="font-size: 0.86rem; color: var(--muted); margin-bottom: 2.2rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--border);">
+  <div class="social-line">
     GitHub：<a href="https://github.com/woshinil" target="_blank" rel="noopener noreferrer">github.com/woshinil</a>
   </div>
 </section>
