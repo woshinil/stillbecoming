@@ -10,7 +10,6 @@ import xml.etree.ElementTree as ET
 
 TZ_CST = datetime.timezone(datetime.timedelta(hours=8))
 
-# 覆盖 Grok / Gemini / OpenAI / Claude / Muse / DeepSeek 官方、资讯与论坛讨论
 RSS_FEEDS = [
     ("Gemini / Google AI", "https://blog.google/innovation-and-ai/technology/ai/rss/"),
     ("Gemini / DeepMind", "https://deepmind.google/blog/rss.xml"),
@@ -36,6 +35,34 @@ def clean_html(text: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
+
+
+def extract_image(node: ET.Element, raw_html: str) -> str:
+    for tag_suffix in ("thumbnail", "content"):
+        for child in node.iter():
+            if child.tag.endswith("}" + tag_suffix) or child.tag == tag_suffix:
+                url = (child.attrib.get("url") or "").strip()
+                medium = (child.attrib.get("medium") or "").lower()
+                mtype = (child.attrib.get("type") or "").lower()
+                if url.startswith("http") and (
+                    medium == "image"
+                    or mtype.startswith("image/")
+                    or tag_suffix == "thumbnail"
+                    or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
+                ):
+                    return url
+    for enc in node.findall("enclosure"):
+        url = (enc.attrib.get("url") or "").strip()
+        mtype = (enc.attrib.get("type") or "").lower()
+        if url.startswith("http") and (
+            mtype.startswith("image/") or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
+        ):
+            return url
+    if raw_html:
+        m = re.search(r'<img[^>]+src=["\'](https?://[^"\']+)["\']', html.unescape(raw_html), re.I)
+        if m:
+            return m.group(1).strip()
+    return ""
 
 
 def parse_dt(raw: str) -> datetime.datetime:
@@ -75,14 +102,20 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
     for item in root.findall(".//item"):
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
-        desc = clean_html(item.findtext("description") or "")
+        raw_desc = item.findtext("description") or ""
+        for child in item:
+            if child.tag.endswith("encoded") and child.text:
+                raw_desc = child.text + " " + raw_desc
+        desc = clean_html(raw_desc)
         pub = parse_dt(item.findtext("pubDate") or "")
+        img = extract_image(item, raw_desc)
         if title and link:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
                 "summary": desc[:180],
                 "dt": pub,
+                "image": img,
             })
 
     ns = {"atom": "http://www.w3.org/2005/Atom"}
@@ -90,23 +123,26 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
         title = (entry.findtext("atom:title", namespaces=ns) or "").strip()
         link_el = entry.find("atom:link", ns)
         link = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
-        desc = clean_html(
-            entry.findtext("atom:summary", namespaces=ns)
-            or entry.findtext("atom:content", namespaces=ns)
+        raw_desc = (
+            entry.findtext("atom:content", namespaces=ns)
+            or entry.findtext("atom:summary", namespaces=ns)
             or ""
         )
+        desc = clean_html(raw_desc)
         raw_dt = (
             entry.findtext("atom:published", namespaces=ns)
             or entry.findtext("atom:updated", namespaces=ns)
             or ""
         )
         pub = parse_dt(raw_dt)
+        img = extract_image(entry, raw_desc)
         if title and link:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
                 "summary": desc[:180],
                 "dt": pub,
+                "image": img,
             })
 
     return items
@@ -134,6 +170,7 @@ def fetch_github_updates() -> list[dict]:
                     "link": link,
                     "summary": desc[:180],
                     "dt": pub,
+                    "image": "",
                 })
     except Exception as e:
         print(f"Skip GitHub search: {e}")
@@ -217,11 +254,14 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
     filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
+    image_line = f'image: "{entry["image"]}"\n' if entry.get("image") else ""
+
     md = (
         f'---\n'
         f'title: "{final_title}"\n'
         f'date: {dt_str}\n'
         f'source: "{entry["link"]}"\n'
+        f'{image_line}'
         f'summary: "{final_summary}"\n'
         f'---\n\n'
         f'{final_body}\n'
