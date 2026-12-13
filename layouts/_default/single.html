@@ -13,14 +13,15 @@
       {{ with .Params.tag }}
         <span class="note-tag">#{{ . }}</span>
       {{ end }}
+      {{ $srcLabel := cond (eq (.Params.source_type | default "") "aggregator") "聚合来源 ↗" "来源链接 ↗" }}
       {{ with .Params.source }}
-        <a class="source-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">来源链接 ↗</a>
+        <a class="source-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $srcLabel }}</a>
       {{ end }}
     </div>
   </header>
 
   {{ with .Params.image }}
-    <img class="post-cover" src="{{ . }}" alt="{{ $.Title }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+    <img class="post-cover" src="{{ . }}" alt="{{ $.Title }}" loading="lazy" onerror="this.style.display='none'" />
   {{ end }}
 
   <div class="post-content">
@@ -30,13 +31,13 @@
   {{ with .Params.world }}
     {{ $others := where (where $.Site.RegularPages "Params.world" .) "RelPermalink" "ne" $.RelPermalink }}
     {{ with $others }}
-      <section class="world-group" style="margin-top:2rem;">
+      <section class="related-world">
         <h2>同一世界观</h2>
-        <ul class="world-list">
+        <ul>
           {{ range . }}
             <li>
               <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-              <span class="status-badge">{{ .Params.category }}</span>
+              {{ with .Params.category }}<span class="status-badge">{{ . }}</span>{{ end }}
             </li>
           {{ end }}
         </ul>
