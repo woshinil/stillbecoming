@@ -9,7 +9,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 TZ_CST = datetime.timezone(datetime.timedelta(hours=8))
+KEEP_DAYS = 3
 
+# 覆盖 Grok / Gemini / OpenAI / Claude / Muse / DeepSeek 官方、资讯与论坛讨论
 RSS_FEEDS = [
     ("Gemini / Google AI", "https://blog.google/innovation-and-ai/technology/ai/rss/"),
     ("Gemini / DeepMind", "https://deepmind.google/blog/rss.xml"),
@@ -37,31 +39,56 @@ def clean_html(text: str) -> str:
     return text
 
 
+def normalize_img_url(url: str) -> str:
+    url = html.unescape((url or "").strip())
+    if url.startswith("//"):
+        url = "https:" + url
+    if url.startswith(("http://", "https://")):
+        return url
+    return ""
+
+
 def extract_image(node: ET.Element, raw_html: str) -> str:
-    for tag_suffix in ("thumbnail", "content"):
-        for child in node.iter():
-            if child.tag.endswith("}" + tag_suffix) or child.tag == tag_suffix:
-                url = (child.attrib.get("url") or "").strip()
-                medium = (child.attrib.get("medium") or "").lower()
-                mtype = (child.attrib.get("type") or "").lower()
-                if url.startswith("http") and (
-                    medium == "image"
-                    or mtype.startswith("image/")
-                    or tag_suffix == "thumbnail"
-                    or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
-                ):
-                    return url
-    for enc in node.findall("enclosure"):
-        url = (enc.attrib.get("url") or "").strip()
-        mtype = (enc.attrib.get("type") or "").lower()
-        if url.startswith("http") and (
-            mtype.startswith("image/") or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
-        ):
-            return url
+    for el in node.iter():
+        tag = el.tag.lower()
+        if tag.endswith("thumbnail"):
+            url = normalize_img_url(el.attrib.get("url", ""))
+            if url:
+                return url
+        elif tag.endswith("content") and "url" in el.attrib:
+            medium = el.attrib.get("medium", "").lower()
+            mime = el.attrib.get("type", "").lower()
+            url = normalize_img_url(el.attrib.get("url", ""))
+            if url and (
+                medium == "image"
+                or mime.startswith("image/")
+                or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
+            ):
+                return url
+        elif tag.endswith("enclosure"):
+            mime = el.attrib.get("type", "").lower()
+            url = normalize_img_url(el.attrib.get("url", ""))
+            if url and (
+                mime.startswith("image/")
+                or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
+            ):
+                return url
+        elif tag.endswith("link") and el.attrib.get("rel", "").lower() == "enclosure":
+            mime = el.attrib.get("type", "").lower()
+            url = normalize_img_url(el.attrib.get("href", ""))
+            if url and (
+                mime.startswith("image/")
+                or re.search(r"\.(jpg|jpeg|png|webp|gif)(\?|$)", url, re.I)
+            ):
+                return url
+
     if raw_html:
-        m = re.search(r'<img[^>]+src=["\'](https?://[^"\']+)["\']', html.unescape(raw_html), re.I)
-        if m:
-            return m.group(1).strip()
+        unescaped = html.unescape(raw_html)
+        for m in re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', unescaped, re.I):
+            url = normalize_img_url(m.group(1))
+            if url and not re.search(r"(spacer|pixel|1x1|avatar|emoji)", url, re.I):
+                return url
+
     return ""
 
 
@@ -98,24 +125,23 @@ def fetch_url(url: str, timeout: int = 15) -> bytes:
 def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
     root = ET.fromstring(xml_bytes)
     items = []
+    content_ns = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
     for item in root.findall(".//item"):
         title = (item.findtext("title") or "").strip()
         link = (item.findtext("link") or "").strip()
         raw_desc = item.findtext("description") or ""
-        for child in item:
-            if child.tag.endswith("encoded") and child.text:
-                raw_desc = child.text + " " + raw_desc
-        desc = clean_html(raw_desc)
+        raw_encoded = item.findtext(content_ns) or ""
+        desc = clean_html(raw_desc or raw_encoded)
         pub = parse_dt(item.findtext("pubDate") or "")
-        img = extract_image(item, raw_desc)
+        image = extract_image(item, raw_desc + "\n" + raw_encoded)
         if title and link:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
                 "summary": desc[:180],
                 "dt": pub,
-                "image": img,
+                "image": image,
             })
 
     ns = {"atom": "http://www.w3.org/2005/Atom"}
@@ -123,26 +149,23 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
         title = (entry.findtext("atom:title", namespaces=ns) or "").strip()
         link_el = entry.find("atom:link", ns)
         link = (link_el.attrib.get("href", "") if link_el is not None else "").strip()
-        raw_desc = (
-            entry.findtext("atom:content", namespaces=ns)
-            or entry.findtext("atom:summary", namespaces=ns)
-            or ""
-        )
-        desc = clean_html(raw_desc)
+        raw_summary = entry.findtext("atom:summary", namespaces=ns) or ""
+        raw_content = entry.findtext("atom:content", namespaces=ns) or ""
+        desc = clean_html(raw_summary or raw_content)
         raw_dt = (
             entry.findtext("atom:published", namespaces=ns)
             or entry.findtext("atom:updated", namespaces=ns)
             or ""
         )
         pub = parse_dt(raw_dt)
-        img = extract_image(entry, raw_desc)
+        image = extract_image(entry, raw_summary + "\n" + raw_content)
         if title and link:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
                 "summary": desc[:180],
                 "dt": pub,
-                "image": img,
+                "image": image,
             })
 
     return items
@@ -241,6 +264,10 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     if entry["link"] in seen:
         return False
 
+    now = datetime.datetime.now(TZ_CST)
+    if (now - entry["dt"]).total_seconds() > KEEP_DAYS * 86400:
+        return False
+
     ai_res = summarize_with_llm(entry["title"], entry["summary"], entry["link"])
     if ai_res is not None and not ai_res.get("keep", True):
         return False
@@ -248,21 +275,21 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     final_title = (ai_res["title"] if ai_res and ai_res.get("title") else entry["title"]).replace('"', '\\"')
     final_summary = (ai_res["summary"] if ai_res and ai_res.get("summary") else entry["summary"]).replace('"', '\\"')
     final_body = ai_res["body"] if ai_res and ai_res.get("body") else entry["summary"]
+    safe_image = entry.get("image", "").replace('"', '\\"')
 
     dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
     day_prefix = entry["dt"].strftime("%Y-%m-%d")
     slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
     filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
-    image_line = f'image: "{entry["image"]}"\n' if entry.get("image") else ""
-
+    image_line = f'image: "{safe_image}"\n' if safe_image else ""
     md = (
         f'---\n'
         f'title: "{final_title}"\n'
         f'date: {dt_str}\n'
         f'source: "{entry["link"]}"\n'
-        f'{image_line}'
         f'summary: "{final_summary}"\n'
+        f'{image_line}'
         f'---\n\n'
         f'{final_body}\n'
     )
@@ -274,8 +301,31 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     return True
 
 
+def cleanup_old_posts():
+    if not os.path.isdir(OUT_DIR):
+        return
+    now = datetime.datetime.now(TZ_CST)
+    for name in os.listdir(OUT_DIR):
+        if not name.endswith(".md") or name == "_index.md":
+            continue
+        path = os.path.join(OUT_DIR, name)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                head = f.read(1200)
+            m = re.search(r'^date:\s*(.+)$', head, re.MULTILINE)
+            if not m:
+                continue
+            dt = parse_dt(m.group(1).strip().strip('"').strip("'"))
+            if (now - dt).total_seconds() > KEEP_DAYS * 86400:
+                os.remove(path)
+                print(f"Removed expired {path}")
+        except Exception as e:
+            print(f"Skip cleanup {path}: {e}")
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+    cleanup_old_posts()
     seen = existing_sources()
     created = 0
 
