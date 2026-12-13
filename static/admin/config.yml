@@ -26,6 +26,7 @@ collections:
     slug: "{{slug}}"
     fields:
       - { label: "标题", name: "title", widget: "string" }
+      - { label: "所属世界观", name: "world", widget: "select", options: ["工业化现代修仙"], default: "工业化现代修仙" }
       - { label: "分类", name: "category", widget: "select", options: ["设定", "组织", "人物"], default: "设定" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
       - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
