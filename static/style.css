@@ -38,6 +38,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.75;
+  overflow-wrap: anywhere;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
