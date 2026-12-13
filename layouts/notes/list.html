@@ -10,8 +10,8 @@
       <a class="note-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
       <div class="note-meta">
         {{ partial "post-meta.html" . }}
-        {{ with .Params.tag }}
-          <span class="note-tag">#{{ . }}</span>
+        {{ range .Params.tags }}
+          <a class="note-tag" href="{{ printf "/tags/%s/" (. | urlize) | relURL }}">#{{ . }}</a>
         {{ end }}
       </div>
       {{ with .Params.summary }}

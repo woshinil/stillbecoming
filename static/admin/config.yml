@@ -57,7 +57,8 @@ collections:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
       - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "种子" }
-      - { label: "标签", name: "tag", widget: "string", required: false }
+      - { label: "标签", name: "tags", widget: "list", required: false }
+      - { label: "更新日期", name: "lastmod", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
 
@@ -72,5 +73,37 @@ collections:
       - { label: "核心答案", name: "summary", widget: "text", required: false }
       - { label: "来源", name: "source", widget: "string", required: false }
       - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
+      - { label: "标签", name: "tags", widget: "list", required: false }
+      - label: "参考来源"
+        name: "sources"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "名称", name: "name", widget: "string" }
+          - { label: "链接", name: "url", widget: "string" }
+      - label: "亦发布于"
+        name: "syndication"
+        widget: "list"
+        required: false
+        fields:
+          - { label: "平台", name: "platform", widget: "string" }
+          - { label: "链接", name: "url", widget: "string", required: false }
+          - { label: "日期", name: "date", widget: "string", required: false }
+      - { label: "更新日期", name: "lastmod", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
       - { label: "正文", name: "body", widget: "markdown" }
+      - { label: "自动抓取", name: "auto_generated", widget: "hidden", default: false }
+
+  - name: "backlog"
+    label: "创作清单"
+    folder: "content/backlog"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "名称", name: "title", widget: "string" }
+      - { label: "创建日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "类别", name: "category", widget: "select", options: ["新栏目", "新功能", "新页面", "内容选题", "视觉创意", "技术实验", "其他"], default: "其他" }
+      - { label: "状态", name: "state", widget: "select", options: ["灵感", "待研究", "已规划", "进行中", "已完成", "暂缓", "已放弃"], default: "灵感" }
+      - { label: "公开", name: "public", widget: "boolean", default: false }
+      - { label: "草稿（公开时请同时关闭）", name: "draft", widget: "boolean", default: true }
+      - { label: "描述与记录", name: "body", widget: "markdown" }
       - { label: "自动抓取", name: "auto_generated", widget: "hidden", default: false }

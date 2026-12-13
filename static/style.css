@@ -617,3 +617,54 @@ main {
 .sixty-source a {
   color: var(--accent);
 }
+
+/* tags, sources, syndication, backlog */
+a.note-tag {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.lastmod {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.post-sources,
+.post-syndication {
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+.post-sources h2,
+.post-syndication h2 {
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.post-sources ul,
+.post-syndication ul {
+  padding-left: 1.2rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.post-sources a,
+.post-syndication a {
+  color: var(--accent);
+}
+
+.syndication-date {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.backlog-group {
+  margin-top: 1.6rem;
+}
+
+.backlog-group h2 {
+  font-size: 1.05rem;
+  color: var(--text);
+}

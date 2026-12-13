@@ -1,7 +1,7 @@
 ---
 title: "从零开始，仍在生长"
 date: 2026-12-13
-tag: "记录"
+tags: ["记录"]
 summary: "用手机从零搭起 stillbecoming.cv 的第一晚，记下这个随时可以生长的角落。"
 ---
 

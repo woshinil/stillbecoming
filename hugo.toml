@@ -2,6 +2,7 @@ baseURL = "https://stillbecoming.cv/"
 languageCode = "zh-cn"
 title = "Still Becoming"
 timeZone = "Asia/Shanghai"
+enableRobotsTXT = true
 
 
 
@@ -37,3 +38,6 @@ timeZone = "Asia/Shanghai"
   name = "随笔"
   pageRef = "/notes"
   weight = 50
+
+[taxonomies]
+  tag = "tags"

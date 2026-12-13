@@ -10,8 +10,11 @@
       {{ with .Params.category }}
         <span>分类：{{ . }}</span>
       {{ end }}
-      {{ with .Params.tag }}
-        <span class="note-tag">#{{ . }}</span>
+      {{ range .Params.tags }}
+        <a class="note-tag" href="{{ printf "/tags/%s/" (. | urlize) | relURL }}">#{{ . }}</a>
+      {{ end }}
+      {{ if and (not .Lastmod.IsZero) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+        <span class="lastmod">更新于 {{ .Lastmod.Format "2006-01-02" }}</span>
       {{ end }}
       {{ $srcLabel := cond (eq (.Params.source_type | default "") "aggregator") "聚合来源 ↗" "来源链接 ↗" }}
       {{ with .Params.source }}
@@ -27,6 +30,28 @@
   <div class="post-content">
     {{ .Content }}
   </div>
+
+  {{ with .Params.sources }}
+    <section class="post-sources">
+      <h2>参考来源</h2>
+      <ul>
+        {{ range . }}
+          <li>{{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name | default .url }}</a>{{ else }}{{ .name }}{{ end }}</li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+
+  {{ with .Params.syndication }}
+    <section class="post-syndication">
+      <h2>亦发布于</h2>
+      <ul>
+        {{ range . }}
+          <li>{{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .platform }}</a>{{ else }}{{ .platform }}{{ end }}{{ with .date }}<span class="syndication-date">{{ . }}</span>{{ end }}</li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
 
   {{ with .Params.world }}
     {{ $others := where (where $.Site.RegularPages "Params.world" .) "RelPermalink" "ne" $.RelPermalink }}

@@ -86,12 +86,30 @@
   })();
 </script>
 
-{{ $recent := first 5 (where .Site.RegularPages "Section" "in" (slice "ai" "world" "notes")).ByDate.Reverse }}
-{{ if gt (len $recent) 0 }}
+{{ $manual := first 5 (where .Site.RegularPages "Section" "in" (slice "60s" "world" "notes")).ByDate.Reverse }}
+{{ if gt (len $manual) 0 }}
 <section class="recent-section">
-  <h2 class="section-heading">最近更新</h2>
+  <h2 class="section-heading">最近创作</h2>
   <ul class="recent-list">
-    {{ range $recent }}
+    {{ range $manual }}
+      <li class="recent-item">
+        <a class="recent-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <div class="recent-meta">
+          {{ partial "post-meta.html" . }}
+          {{ with .CurrentSection }}<span class="section-label">{{ .Title }}</span>{{ end }}
+        </div>
+      </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
+
+{{ $auto := first 3 (where .Site.RegularPages "Section" "in" (slice "ai" "acg")).ByDate.Reverse }}
+{{ if gt (len $auto) 0 }}
+<section class="recent-section">
+  <h2 class="section-heading">自动追踪</h2>
+  <ul class="recent-list">
+    {{ range $auto }}
       <li class="recent-item">
         <a class="recent-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
         <div class="recent-meta">

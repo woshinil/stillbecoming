@@ -1,0 +1,32 @@
+{{ define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div>{{ . }}</div>{{ end }}
+</header>
+
+{{ $public := where .Pages "Params.public" true }}
+{{ if $public }}
+  {{ range $state := slice "进行中" "已规划" "待研究" "灵感" "暂缓" "已完成" "已放弃" }}
+    {{ $items := where $public "Params.state" $state }}
+    {{ with $items }}
+      <section class="backlog-group">
+        <h2>{{ $state }}</h2>
+        <ul class="notes-list">
+          {{ range .ByDate.Reverse }}
+            <li class="note-item">
+              <a class="note-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <div class="note-meta">
+                {{ partial "post-meta.html" . }}
+                {{ with .Params.category }}<span class="section-label">{{ . }}</span>{{ end }}
+              </div>
+              {{ with .Summary }}<p class="note-summary">{{ . | plainify | truncate 120 }}</p>{{ end }}
+            </li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
+  {{ end }}
+{{ else }}
+  <p class="sixty-empty">暂无公开条目。</p>
+{{ end }}
+{{ end }}
