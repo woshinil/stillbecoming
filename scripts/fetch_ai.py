@@ -1,3 +1,4 @@
+import base64
 import datetime
 import email.utils
 import hashlib
@@ -108,13 +109,63 @@ class MetaImage(HTMLParser):
             self.found.setdefault(key, a["content"].strip())
 
 
+def decode_gnews_token(link: str) -> str:
+    try:
+        parsed = urllib.parse.urlparse(link)
+        parts = [p for p in parsed.path.split("/") if p]
+        if "articles" not in parts:
+            return ""
+        token = parts[parts.index("articles") + 1]
+        padded = token + "=" * (-len(token) % 4)
+        raw = base64.urlsafe_b64decode(padded)
+        m = re.search(rb"https?://[^\x00-\x1f\x7f\"'<>\\\s]+", raw)
+        if m:
+            candidate = m.group(0).decode("utf-8", "ignore")
+            if "news.google.com" not in candidate and "google.com" not in urllib.parse.urlparse(candidate).netloc:
+                return candidate
+    except Exception:
+        pass
+    return ""
+
+
+def resolve_google_news_url(link: str) -> tuple[str, bool]:
+    if "news.google.com" not in link:
+        return link, False
+
+    decoded = decode_gnews_token(link)
+    if decoded:
+        return decoded, False
+
+    try:
+        req = urllib.request.Request(
+            link,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            final_url = resp.geturl()
+            if final_url and "news.google.com" not in final_url:
+                return final_url, False
+            body = resp.read(200_000).decode("utf-8", "ignore")
+            for pat in (
+                r'data-n-au=["\'](https?://[^"\']+)["\']',
+                r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\'](https?://[^"\']+)["\']',
+            ):
+                m = re.search(pat, body, re.I)
+                if m and "news.google.com" not in m.group(1) and "google.com" not in urllib.parse.urlparse(m.group(1)).netloc:
+                    return html.unescape(m.group(1)), False
+    except Exception:
+        pass
+
+    return link, True
+
+
 def page_image(link: str) -> str:
-    # Google News 是跳转页，抓到的只会是谷歌图标
     if not link.startswith(("http://", "https://")) or "news.google.com" in link:
         return ""
     try:
         req = urllib.request.Request(
-            link, headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"}
+            link,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"},
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             text = resp.read(600_000).decode("utf-8", "ignore")
@@ -128,7 +179,6 @@ def page_image(link: str) -> str:
 
 
 def tidy_summary(text: str) -> str:
-    # Hacker News 订阅源的摘要只有网址和分数
     if "Comments URL:" not in text:
         return text[:180]
     points = re.search(r"Points:\s*(\d+)", text)
@@ -138,8 +188,40 @@ def tidy_summary(text: str) -> str:
     return "Hacker News 论坛热议"
 
 
+def yaml_str(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def as_text(value) -> str:
+    if isinstance(value, list):
+        return "\n".join(f"- {v}" for v in value)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def split_front_matter(text: str) -> tuple[str, str] | None:
+    if not text.startswith("---"):
+        return None
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return None
+    return parts[1], parts[2]
+
+
+def is_auto_post(filename: str, front: str) -> bool:
+    if re.search(r"^auto_generated:\s*true\b", front, re.MULTILINE | re.I):
+        return True
+    if re.search(r"^auto_generated:\s*false\b", front, re.MULTILINE | re.I):
+        return False
+    if re.match(r"^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.md$", filename) and re.search(
+        r"^source:\s*", front, re.MULTILINE
+    ):
+        return True
+    return False
+
+
 def backfill_images(limit: int = 20):
-    # 给已有条目补图；没找到就写空值，下次不再重试
+    if not os.path.isdir(OUT_DIR):
+        return
     done = 0
     for name in sorted(os.listdir(OUT_DIR), reverse=True):
         if done >= limit:
@@ -149,16 +231,25 @@ def backfill_images(limit: int = 20):
         path = os.path.join(OUT_DIR, name)
         with open(path, "r", encoding="utf-8") as f:
             text = f.read()
-        front = text.split("\n---", 1)[0]
-        if re.search(r"^image:", front, re.MULTILINE):
+        parsed = split_front_matter(text)
+        if not parsed:
             continue
-        m = re.search(r'^source:[ \t]*"?([^"\n]+?)"?[ \t]*$', front, re.MULTILINE)
+        front, body = parsed
+        if re.search(r'^image:\s*["\']?https?://', front, re.MULTILINE):
+            continue
+        m = re.search(r'^source:\s*"?([^"\n]+?)"?\s*$', front, re.MULTILINE)
         if not m:
             continue
-        line = f"\nimage: {yaml_str(page_image(m[1]))}"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text[: m.end()] + line + text[m.end() :])
+        src = m.group(1).strip()
+        resolved_src, _ = resolve_google_news_url(src)
+        img = page_image(resolved_src)
         done += 1
+        if not img:
+            continue
+        clean_front = re.sub(r'^image:\s*""\s*\n', "", front, flags=re.MULTILINE)
+        new_front = clean_front.rstrip("\n") + f"\nimage: {yaml_str(img)}\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"---{new_front}---{body}")
 
 
 def parse_dt(raw: str) -> datetime.datetime:
@@ -241,22 +332,27 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
 
 
 def fetch_github_updates() -> list[dict]:
-    since = (datetime.datetime.now(TZ_CST) - datetime.timedelta(days=3)).strftime("%Y-%m-%d")
-    url = (
-        f"https://api.github.com/search/repositories"
-        f"?q=(grok+OR+gemini+OR+openai+OR+claude+OR+deepseek+OR+muse)+pushed:>{since}"
-        f"&sort=stars&order=desc&per_page=5"
-    )
+    now = datetime.datetime.now(TZ_CST)
+    recent_push = (now - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+    recent_new = (now - datetime.timedelta(days=14)).strftime("%Y-%m-%d")
+    queries = [
+        f"https://api.github.com/search/repositories?q=(grok+OR+gemini+OR+openai+OR+claude+OR+deepseek+OR+muse)+created:>{recent_new}+stars:>10&sort=stars&order=desc&per_page=4",
+        f"https://api.github.com/search/repositories?q=(grok+OR+gemini+OR+openai+OR+claude+OR+deepseek+OR+muse)+pushed:>{recent_push}+stars:30..5000&sort=updated&order=desc&per_page=4",
+    ]
     items = []
-    try:
-        data = json.loads(fetch_url(url).decode("utf-8"))
-        for repo in data.get("items", []):
-            name = repo.get("full_name", "")
-            link = repo.get("html_url", "")
-            desc = (repo.get("description") or "GitHub 热门相关仓库更新").strip()
-            stars = repo.get("stargazers_count", 0)
-            pub = parse_dt(repo.get("pushed_at") or "")
-            if name and link:
+    seen_gh = set()
+    for url in queries:
+        try:
+            data = json.loads(fetch_url(url).decode("utf-8"))
+            for repo in data.get("items", []):
+                name = repo.get("full_name", "")
+                link = repo.get("html_url", "")
+                if not name or not link or link in seen_gh:
+                    continue
+                seen_gh.add(link)
+                desc = (repo.get("description") or "GitHub 热门相关仓库更新").strip()
+                stars = repo.get("stargazers_count", 0)
+                pub = parse_dt(repo.get("pushed_at") or "")
                 items.append({
                     "title": f"[GitHub ★{stars}] {name}",
                     "link": link,
@@ -264,8 +360,8 @@ def fetch_github_updates() -> list[dict]:
                     "dt": pub,
                     "image": "",
                 })
-    except Exception as e:
-        print(f"Skip GitHub search: {e}")
+        except Exception as e:
+            print(f"Skip GitHub search: {e}")
     return items
 
 
@@ -286,18 +382,6 @@ def existing_sources() -> set[str]:
         except Exception:
             pass
     return seen
-
-
-def yaml_str(value: str) -> str:
-    # JSON 字符串也是合法的 YAML 字符串，引号和反斜杠会自动转义
-    return json.dumps(value, ensure_ascii=False)
-
-
-def as_text(value) -> str:
-    # 大模型有时返回列表而不是字符串
-    if isinstance(value, list):
-        return "\n".join(f"- {v}" for v in value)
-    return value.strip() if isinstance(value, str) else ""
 
 
 def summarize_with_llm(title: str, summary: str, link: str) -> dict | None:
@@ -342,14 +426,16 @@ def summarize_with_llm(title: str, summary: str, link: str) -> dict | None:
 
 
 def save_entry(entry: dict, seen: set[str]) -> bool:
-    if entry["link"] in seen:
+    raw_link = entry["link"]
+    resolved_link, is_aggregator = resolve_google_news_url(raw_link)
+    if resolved_link in seen or raw_link in seen:
         return False
 
     now = datetime.datetime.now(TZ_CST)
     if (now - entry["dt"]).total_seconds() > KEEP_DAYS * 86400:
         return False
 
-    ai_res = summarize_with_llm(entry["title"], entry["summary"], entry["link"])
+    ai_res = summarize_with_llm(entry["title"], entry["summary"], resolved_link)
     if ai_res is not None and not ai_res.get("keep", True):
         return False
 
@@ -357,30 +443,36 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     final_title = as_text(ai.get("title")) or entry["title"]
     final_summary = as_text(ai.get("summary")) or entry["summary"]
     final_body = as_text(ai.get("body")) or entry["summary"]
-    # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
+    if is_aggregator and "聚合来源" not in final_summary:
+        final_summary = f"（聚合来源）{final_summary}"
     final_body = final_body.replace("{{", "&#123;&#123;")
-    image = entry.get("image", "") or page_image(entry["link"])
+
+    image = entry.get("image", "") or page_image(resolved_link)
 
     dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
     day_prefix = entry["dt"].strftime("%Y-%m-%d")
-    slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
+    slug = hashlib.md5(resolved_link.encode("utf-8")).hexdigest()[:8]
     filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
-    image_line = f'image: {yaml_str(image)}\n' if image else ""
+    image_line = f"image: {yaml_str(image)}\n" if image else ""
+    agg_line = 'source_type: "aggregator"\n' if is_aggregator else ""
     md = (
-        f'---\n'
-        f'title: {yaml_str(final_title)}\n'
-        f'date: {dt_str}\n'
-        f'source: {yaml_str(entry["link"])}\n'
-        f'summary: {yaml_str(final_summary)}\n'
-        f'{image_line}'
-        f'---\n\n'
-        f'{final_body}\n'
+        f"---\n"
+        f"title: {yaml_str(final_title)}\n"
+        f"date: {dt_str}\n"
+        f"source: {yaml_str(resolved_link)}\n"
+        f"{agg_line}"
+        f"summary: {yaml_str(final_summary)}\n"
+        f"{image_line}"
+        f"auto_generated: true\n"
+        f"---\n\n"
+        f"{final_body}\n"
     )
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(md)
 
-    seen.add(entry["link"])
+    seen.add(resolved_link)
+    seen.add(raw_link)
     print(f"Created {filepath}")
     return True
 
@@ -395,8 +487,14 @@ def cleanup_old_posts():
         path = os.path.join(OUT_DIR, name)
         try:
             with open(path, "r", encoding="utf-8") as f:
-                head = f.read(1200)
-            m = re.search(r'^date:\s*(.+)$', head, re.MULTILINE)
+                head = f.read(1600)
+            parsed = split_front_matter(head)
+            if not parsed:
+                continue
+            front, _ = parsed
+            if not is_auto_post(name, front):
+                continue
+            m = re.search(r"^date:\s*(.+)$", front, re.MULTILINE)
             if not m:
                 continue
             dt = parse_dt(m.group(1).strip().strip('"').strip("'"))
@@ -407,6 +505,14 @@ def cleanup_old_posts():
             print(f"Skip cleanup {path}: {e}")
 
 
+def rotated_feeds() -> list[tuple[str, str]]:
+    if not RSS_FEEDS:
+        return []
+    slot = int(datetime.datetime.now(TZ_CST).timestamp()) // 7200
+    offset = slot % len(RSS_FEEDS)
+    return RSS_FEEDS[offset:] + RSS_FEEDS[:offset]
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     cleanup_old_posts()
@@ -414,22 +520,25 @@ def main():
     seen = existing_sources()
     created = 0
 
-    for label, feed_url in RSS_FEEDS:
-        if created >= MAX_NEW_PER_RUN:
-            break
+    feed_entries = []
+    for label, feed_url in rotated_feeds():
         try:
             entries = parse_feed(fetch_url(feed_url), label)
+            feed_entries.append((label, entries))
         except Exception as e:
             print(f"Skip feed {label}: {e}")
-            continue
 
-        from_this = 0
-        for entry in entries:
-            if created >= MAX_NEW_PER_RUN or from_this >= MAX_PER_SOURCE:
+    counts = {label: 0 for label, _ in feed_entries}
+    for round_limit in (1, MAX_PER_SOURCE):
+        for label, entries in feed_entries:
+            if created >= MAX_NEW_PER_RUN:
                 break
-            if save_entry(entry, seen):
-                created += 1
-                from_this += 1
+            for entry in entries:
+                if created >= MAX_NEW_PER_RUN or counts[label] >= round_limit:
+                    break
+                if save_entry(entry, seen):
+                    created += 1
+                    counts[label] += 1
 
     if created < MAX_NEW_PER_RUN:
         from_gh = 0
