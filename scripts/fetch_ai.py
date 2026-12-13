@@ -235,6 +235,8 @@ def backfill_images(limit: int = 20):
         if not parsed:
             continue
         front, body = parsed
+        if not is_auto_post(name, front):
+            continue
         if re.search(r'^image:\s*["\']?https?://', front, re.MULTILINE):
             continue
         m = re.search(r'^source:\s*"?([^"\n]+?)"?\s*$', front, re.MULTILINE)
