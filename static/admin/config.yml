@@ -16,8 +16,24 @@ collections:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
       - { label: "来源链接", name: "source", widget: "string", required: false }
+      - { label: "配图", name: "image", widget: "image", required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
+      - { label: "自动抓取", name: "auto_generated", widget: "hidden", default: false }
+
+  - name: "acg"
+    label: "ACG"
+    folder: "content/acg"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "来源链接", name: "source", widget: "string", required: false }
+      - { label: "配图", name: "image", widget: "image", required: false }
+      - { label: "摘要", name: "summary", widget: "text", required: false }
+      - { label: "正文", name: "body", widget: "markdown" }
+      - { label: "自动抓取", name: "auto_generated", widget: "hidden", default: false }
 
   - name: "world"
     label: "世界观资料"
