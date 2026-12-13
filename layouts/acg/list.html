@@ -8,6 +8,9 @@
   {{ range .Pages.ByDate }}
     {{ $src := .Params.source | default .Params.source_url | default .Params.link }}
     <li class="ai-item">
+      {{ with .Params.image }}
+        <img class="item-thumb" src="{{ . }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+      {{ end }}
       <a class="ai-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
       <div class="ai-meta">
         {{ partial "post-meta.html" . }}
