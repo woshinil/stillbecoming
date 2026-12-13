@@ -1,5 +1,6 @@
 ---
 title: "核心四人组"
+world: "工业化现代修仙"
 category: "人物"
 date: 2026-12-13
 status: "生长中"
