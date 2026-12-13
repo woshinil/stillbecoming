@@ -1,4 +1,4 @@
-{{ with .Params.status }}<span class="status-badge">{{ . }}</span>{{ end }}
+{{ if ne .Section "ai" }}{{ with .Params.status }}<span class="status-badge">{{ . }}</span>{{ end }}{{ end }}
 {{ if not .Date.IsZero }}
   <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
     {{ if ne (.Date.Format "15:04") "00:00" }}{{ .Date.Format "2006-01-02 15:04" }}{{ else }}{{ .Date.Format "2006-01-02" }}{{ end }}
