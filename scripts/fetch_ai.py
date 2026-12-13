@@ -219,13 +219,25 @@ def existing_sources() -> set[str]:
     return seen
 
 
+def yaml_str(value: str) -> str:
+    # JSON 字符串也是合法的 YAML 字符串，引号和反斜杠会自动转义
+    return json.dumps(value, ensure_ascii=False)
+
+
+def as_text(value) -> str:
+    # 大模型有时返回列表而不是字符串
+    if isinstance(value, list):
+        return "\n".join(f"- {v}" for v in value)
+    return value.strip() if isinstance(value, str) else ""
+
+
 def summarize_with_llm(title: str, summary: str, link: str) -> dict | None:
     api_key = os.environ.get("LLM_API_KEY", "").strip()
     if not api_key:
         return None
 
-    base_url = os.environ.get("LLM_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
-    model = os.environ.get("LLM_MODEL", "deepseek-chat").strip()
+    base_url = (os.environ.get("LLM_BASE_URL", "").strip() or "https://api.deepseek.com").rstrip("/")
+    model = os.environ.get("LLM_MODEL", "").strip() or "deepseek-flash"
 
     prompt = (
         "你是个人 AI 情报网站编辑。请评估以下资讯是否值得收录，并输出严格 JSON："
@@ -272,23 +284,26 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     if ai_res is not None and not ai_res.get("keep", True):
         return False
 
-    final_title = (ai_res["title"] if ai_res and ai_res.get("title") else entry["title"]).replace('"', '\\"')
-    final_summary = (ai_res["summary"] if ai_res and ai_res.get("summary") else entry["summary"]).replace('"', '\\"')
-    final_body = ai_res["body"] if ai_res and ai_res.get("body") else entry["summary"]
-    safe_image = entry.get("image", "").replace('"', '\\"')
+    ai = ai_res or {}
+    final_title = as_text(ai.get("title")) or entry["title"]
+    final_summary = as_text(ai.get("summary")) or entry["summary"]
+    final_body = as_text(ai.get("body")) or entry["summary"]
+    # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
+    final_body = final_body.replace("{{", "&#123;&#123;")
+    image = entry.get("image", "")
 
     dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
     day_prefix = entry["dt"].strftime("%Y-%m-%d")
     slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
     filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
-    image_line = f'image: "{safe_image}"\n' if safe_image else ""
+    image_line = f'image: {yaml_str(image)}\n' if image else ""
     md = (
         f'---\n'
-        f'title: "{final_title}"\n'
+        f'title: {yaml_str(final_title)}\n'
         f'date: {dt_str}\n'
-        f'source: "{entry["link"]}"\n'
-        f'summary: "{final_summary}"\n'
+        f'source: {yaml_str(entry["link"])}\n'
+        f'summary: {yaml_str(final_summary)}\n'
         f'{image_line}'
         f'---\n\n'
         f'{final_body}\n'
