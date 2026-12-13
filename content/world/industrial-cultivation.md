@@ -1,5 +1,6 @@
 ---
 title: "工业化现代修仙与大道唯一"
+world: "工业化现代修仙"
 category: "设定"
 date: 2026-12-13
 status: "生长中"
