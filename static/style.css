@@ -467,3 +467,41 @@ main {
   margin-bottom: 1.25rem;
   background: var(--surface-soft);
 }
+
+.archive-box {
+  margin-top: 2.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.archive-box summary {
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: var(--muted);
+  user-select: none;
+}
+
+.archive-box summary:hover {
+  color: var(--accent);
+}
+
+.archive-list {
+  list-style: none;
+  padding: 0.9rem 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.archive-list li {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.archive-date {
+  margin-right: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
