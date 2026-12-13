@@ -447,3 +447,23 @@ main {
   color: var(--muted);
   text-align: center;
 }
+
+.item-thumb {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  background: var(--surface-soft);
+}
+
+.post-cover {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+  background: var(--surface-soft);
+}
