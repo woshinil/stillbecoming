@@ -2,7 +2,7 @@ name: Fetch AI Intel
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new posts."
           else
-            git commit -m "chore(ai): fetch daily intel"
+            git commit -m "chore(ai): fetch latest intel"
             git push
           fi
