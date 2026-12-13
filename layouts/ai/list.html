@@ -5,7 +5,7 @@
 </header>
 
 <ul class="ai-list">
-  {{ range .Pages.ByDate }}
+  {{ range .Pages.ByDate.Reverse }}
     {{ $src := .Params.source | default .Params.source_url | default .Params.link }}
     <li class="ai-item">
       {{ with .Params.image }}
