@@ -1,6 +1,7 @@
 import base64
 import datetime
 import email.utils
+import functools
 import hashlib
 import html
 import json
@@ -136,6 +137,7 @@ def decode_gnews_token(link: str) -> str:
     return ""
 
 
+@functools.lru_cache(maxsize=None)
 def resolve_google_news_url(link: str) -> tuple[str, bool]:
     if "news.google.com" not in link:
         return link, False
@@ -198,12 +200,9 @@ def read_title(quoted: str) -> str:
 
 
 def split_front_matter(text: str) -> tuple[str, str] | None:
-    if not text.startswith("---"):
-        return None
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return None
-    return parts[1], parts[2]
+    # 只认独占一行的 ---，标题或网址里的 --- 不算分隔线
+    m = re.match(r"\A---(\r?\n.*?\r?\n)---[ \t]*(?=\r?\n|\Z)(.*)\Z", text, re.DOTALL)
+    return (m[1], m[2]) if m else None
 
 
 def is_auto_post(filename: str, front: str) -> bool:
@@ -238,6 +237,14 @@ def backfill_images(limit: int = 20):
             continue
         if re.search(r'^image:\s*["\']?https?://', front, re.MULTILINE):
             continue
+        checked = re.search(r'^image_checked:\s*"?([0-9]{4}-[0-9]{2}-[0-9]{2})"?', front, re.MULTILINE)
+        if checked:
+            try:
+                checked_dt = datetime.datetime.strptime(checked.group(1), "%Y-%m-%d").replace(tzinfo=TZ_CST)
+                if (datetime.datetime.now(TZ_CST) - checked_dt).total_seconds() < 3 * 86400:
+                    continue
+            except Exception:
+                continue
         m = re.search(r'^source:\s*"?([^"\n]+?)"?\s*$', front, re.MULTILINE)
         if not m:
             continue
@@ -245,10 +252,14 @@ def backfill_images(limit: int = 20):
         resolved_src, _ = resolve_google_news_url(src)
         img = page_image(resolved_src)
         done += 1
-        if not img:
-            continue
         clean_front = re.sub(r'^image:\s*""\s*\n', "", front, flags=re.MULTILINE)
-        new_front = clean_front.rstrip("\n") + f"\nimage: {yaml_str(img)}\n"
+        clean_front = re.sub(r'^image_checked:.*\n', "", clean_front, flags=re.MULTILINE)
+        if img:
+            line = f"image: {yaml_str(img)}"
+        else:
+            # ACG 条目活 15 天：记录检查日期，3 天后允许再试一次
+            line = f'image_checked: "{datetime.datetime.now(TZ_CST).strftime("%Y-%m-%d")}"'
+        new_front = clean_front.rstrip("\n") + f"\n{line}\n"
         with open(path, "w", encoding="utf-8") as f:
             f.write(f"---{new_front}---{body}")
 
@@ -364,7 +375,7 @@ def compact_and_cleanup():
             path = os.path.join(OUT_DIR, name)
             try:
                 with open(path, "r", encoding="utf-8") as f:
-                    head = f.read(1600)
+                    head = f.read()
                 parsed = split_front_matter(head)
                 if not parsed:
                     continue
@@ -416,7 +427,7 @@ def existing_sources() -> set[str]:
         path = os.path.join(OUT_DIR, name)
         try:
             with open(path, "r", encoding="utf-8") as f:
-                head = f.read(1200)
+                head = f.read()
             m = re.search(r'^source:\s*"([^"]+)"', head, re.MULTILINE)
             if m:
                 seen.add(m.group(1).strip())
@@ -447,10 +458,10 @@ def main():
             if created >= MAX_NEW_PER_RUN or from_this >= MAX_PER_SOURCE:
                 break
             raw_link = entry["link"]
-            resolved_link, is_aggregator = resolve_google_news_url(raw_link)
-            if resolved_link in seen or raw_link in seen:
+            if raw_link in seen or (now - entry["dt"]).total_seconds() > ARCHIVE_DAYS * 86400:
                 continue
-            if (now - entry["dt"]).total_seconds() > ARCHIVE_DAYS * 86400:
+            resolved_link, is_aggregator = resolve_google_news_url(raw_link)
+            if resolved_link in seen:
                 continue
 
             image = entry.get("image", "") or page_image(resolved_link)
