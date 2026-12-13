@@ -1,3 +1,4 @@
+import base64
 import datetime
 import email.utils
 import hashlib
@@ -116,13 +117,63 @@ class MetaImage(HTMLParser):
             self.found.setdefault(key, a["content"].strip())
 
 
+def decode_gnews_token(link: str) -> str:
+    try:
+        parsed = urllib.parse.urlparse(link)
+        parts = [p for p in parsed.path.split("/") if p]
+        if "articles" not in parts:
+            return ""
+        token = parts[parts.index("articles") + 1]
+        padded = token + "=" * (-len(token) % 4)
+        raw = base64.urlsafe_b64decode(padded)
+        m = re.search(rb"https?://[^\x00-\x1f\x7f\"'<>\\\s]+", raw)
+        if m:
+            candidate = m.group(0).decode("utf-8", "ignore")
+            if "news.google.com" not in candidate and "google.com" not in urllib.parse.urlparse(candidate).netloc:
+                return candidate
+    except Exception:
+        pass
+    return ""
+
+
+def resolve_google_news_url(link: str) -> tuple[str, bool]:
+    if "news.google.com" not in link:
+        return link, False
+
+    decoded = decode_gnews_token(link)
+    if decoded:
+        return decoded, False
+
+    try:
+        req = urllib.request.Request(
+            link,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            final_url = resp.geturl()
+            if final_url and "news.google.com" not in final_url:
+                return final_url, False
+            body = resp.read(200_000).decode("utf-8", "ignore")
+            for pat in (
+                r'data-n-au=["\'](https?://[^"\']+)["\']',
+                r'<link[^>]+rel=["\']canonical["\'][^>]+href=["\'](https?://[^"\']+)["\']',
+            ):
+                m = re.search(pat, body, re.I)
+                if m and "news.google.com" not in m.group(1) and "google.com" not in urllib.parse.urlparse(m.group(1)).netloc:
+                    return html.unescape(m.group(1)), False
+    except Exception:
+        pass
+
+    return link, True
+
+
 def page_image(link: str) -> str:
-    # Google News 是跳转页，抓到的只会是谷歌图标
     if not link.startswith(("http://", "https://")) or "news.google.com" in link:
         return ""
     try:
         req = urllib.request.Request(
-            link, headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"}
+            link,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"},
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             text = resp.read(600_000).decode("utf-8", "ignore")
@@ -135,8 +186,41 @@ def page_image(link: str) -> str:
         return ""
 
 
+def yaml_str(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def read_title(quoted: str) -> str:
+    try:
+        return json.loads(f'"{quoted}"')
+    except ValueError:
+        return quoted.replace('\\"', '"')
+
+
+def split_front_matter(text: str) -> tuple[str, str] | None:
+    if not text.startswith("---"):
+        return None
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return None
+    return parts[1], parts[2]
+
+
+def is_auto_post(filename: str, front: str) -> bool:
+    if re.search(r"^auto_generated:\s*true\b", front, re.MULTILINE | re.I):
+        return True
+    if re.search(r"^auto_generated:\s*false\b", front, re.MULTILINE | re.I):
+        return False
+    if re.match(r"^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.md$", filename) and re.search(
+        r"^source:\s*", front, re.MULTILINE
+    ):
+        return True
+    return False
+
+
 def backfill_images(limit: int = 20):
-    # 给已有条目补图；没找到就写空值，下次不再重试
+    if not os.path.isdir(OUT_DIR):
+        return
     done = 0
     for name in sorted(os.listdir(OUT_DIR), reverse=True):
         if done >= limit:
@@ -146,16 +230,25 @@ def backfill_images(limit: int = 20):
         path = os.path.join(OUT_DIR, name)
         with open(path, "r", encoding="utf-8") as f:
             text = f.read()
-        front = text.split("\n---", 1)[0]
-        if re.search(r"^image:", front, re.MULTILINE):
+        parsed = split_front_matter(text)
+        if not parsed:
             continue
-        m = re.search(r'^source:[ \t]*"?([^"\n]+?)"?[ \t]*$', front, re.MULTILINE)
+        front, body = parsed
+        if re.search(r'^image:\s*["\']?https?://', front, re.MULTILINE):
+            continue
+        m = re.search(r'^source:\s*"?([^"\n]+?)"?\s*$', front, re.MULTILINE)
         if not m:
             continue
-        line = f"\nimage: {yaml_str(page_image(m[1]))}"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text[: m.end()] + line + text[m.end() :])
+        src = m.group(1).strip()
+        resolved_src, _ = resolve_google_news_url(src)
+        img = page_image(resolved_src)
         done += 1
+        if not img:
+            continue
+        clean_front = re.sub(r'^image:\s*""\s*\n', "", front, flags=re.MULTILINE)
+        new_front = clean_front.rstrip("\n") + f"\nimage: {yaml_str(img)}\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"---{new_front}---{body}")
 
 
 def parse_dt(raw: str) -> datetime.datetime:
@@ -240,18 +333,6 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
     return items
 
 
-def yaml_str(value: str) -> str:
-    # JSON 字符串也是合法的 YAML 字符串，引号和反斜杠会自动转义
-    return json.dumps(value, ensure_ascii=False)
-
-
-def read_title(quoted: str) -> str:
-    try:
-        return json.loads(f'"{quoted}"')
-    except ValueError:
-        return quoted.replace('\\"', '"')
-
-
 def load_archive() -> list[dict]:
     if not os.path.isfile(ARCHIVE_FILE):
         return []
@@ -282,7 +363,13 @@ def compact_and_cleanup():
             try:
                 with open(path, "r", encoding="utf-8") as f:
                     head = f.read(1600)
-                dm = re.search(r"^date:\s*(.+)$", head, re.MULTILINE)
+                parsed = split_front_matter(head)
+                if not parsed:
+                    continue
+                front, _ = parsed
+                if not is_auto_post(name, front):
+                    continue
+                dm = re.search(r"^date:\s*(.+)$", front, re.MULTILINE)
                 if not dm:
                     continue
                 dt = parse_dt(dm.group(1).strip().strip('"').strip("'"))
@@ -291,8 +378,8 @@ def compact_and_cleanup():
                     os.remove(path)
                     print(f"Removed expired {path}")
                 elif age_sec > ARCHIVE_DAYS * 86400:
-                    tm = re.search(r'^title:\s*"((?:[^"\\]|\\.)*)"', head, re.MULTILINE)
-                    sm = re.search(r'^source:\s*"([^"]+)"', head, re.MULTILINE)
+                    tm = re.search(r'^title:\s*"((?:[^"\\]|\\.)*)"', front, re.MULTILINE)
+                    sm = re.search(r'^source:\s*"([^"]+)"', front, re.MULTILINE)
                     title = read_title(tm.group(1)) if tm else name
                     source = sm.group(1).strip() if sm else ""
                     if source and source not in archive_by_src:
@@ -357,34 +444,40 @@ def main():
         for entry in entries:
             if created >= MAX_NEW_PER_RUN or from_this >= MAX_PER_SOURCE:
                 break
-            if entry["link"] in seen:
+            raw_link = entry["link"]
+            resolved_link, is_aggregator = resolve_google_news_url(raw_link)
+            if resolved_link in seen or raw_link in seen:
                 continue
             if (now - entry["dt"]).total_seconds() > ARCHIVE_DAYS * 86400:
                 continue
 
-            image = entry.get("image", "") or page_image(entry["link"])
-            # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
-            body = entry["summary"].replace("{{", "&#123;&#123;")
+            image = entry.get("image", "") or page_image(resolved_link)
+            summary = f"（聚合来源）{entry['summary']}" if is_aggregator and "聚合来源" not in entry["summary"] else entry["summary"]
+            body = summary.replace("{{", "&#123;&#123;")
             dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
             day_prefix = entry["dt"].strftime("%Y-%m-%d")
-            slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
+            slug = hashlib.md5(resolved_link.encode("utf-8")).hexdigest()[:8]
             filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
-            image_line = f'image: {yaml_str(image)}\n' if image else ""
+            image_line = f"image: {yaml_str(image)}\n" if image else ""
+            agg_line = 'source_type: "aggregator"\n' if is_aggregator else ""
             md = (
-                f'---\n'
-                f'title: {yaml_str(entry["title"])}\n'
-                f'date: {dt_str}\n'
-                f'source: {yaml_str(entry["link"])}\n'
-                f'summary: {yaml_str(entry["summary"])}\n'
-                f'{image_line}'
-                f'---\n\n'
-                f'{body}\n'
+                f"---\n"
+                f"title: {yaml_str(entry['title'])}\n"
+                f"date: {dt_str}\n"
+                f"source: {yaml_str(resolved_link)}\n"
+                f"{agg_line}"
+                f"summary: {yaml_str(summary)}\n"
+                f"{image_line}"
+                f"auto_generated: true\n"
+                f"---\n\n"
+                f"{body}\n"
             )
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(md)
 
-            seen.add(entry["link"])
+            seen.add(resolved_link)
+            seen.add(raw_link)
             created += 1
             from_this += 1
             print(f"Created {filepath}")
