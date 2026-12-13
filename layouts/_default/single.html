@@ -16,6 +16,10 @@
     </div>
   </header>
 
+  {{ with .Params.image }}
+    <img class="post-cover" src="{{ . }}" alt="{{ $.Title }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+  {{ end }}
+
   <div class="post-content">
     {{ .Content }}
   </div>
