@@ -183,6 +183,18 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
     return items
 
 
+def yaml_str(value: str) -> str:
+    # JSON 字符串也是合法的 YAML 字符串，引号和反斜杠会自动转义
+    return json.dumps(value, ensure_ascii=False)
+
+
+def read_title(quoted: str) -> str:
+    try:
+        return json.loads(f'"{quoted}"')
+    except ValueError:
+        return quoted.replace('\\"', '"')
+
+
 def load_archive() -> list[dict]:
     if not os.path.isfile(ARCHIVE_FILE):
         return []
@@ -224,7 +236,7 @@ def compact_and_cleanup():
                 elif age_sec > ARCHIVE_DAYS * 86400:
                     tm = re.search(r'^title:\s*"((?:[^"\\]|\\.)*)"', head, re.MULTILINE)
                     sm = re.search(r'^source:\s*"([^"]+)"', head, re.MULTILINE)
-                    title = tm.group(1).replace('\\"', '"') if tm else name
+                    title = read_title(tm.group(1)) if tm else name
                     source = sm.group(1).strip() if sm else ""
                     if source and source not in archive_by_src:
                         archive_by_src[source] = {
@@ -289,27 +301,27 @@ def main():
                 break
             if entry["link"] in seen:
                 continue
-            if (now - entry["dt"]).total_seconds() > EXPIRE_DAYS * 86400:
+            if (now - entry["dt"]).total_seconds() > ARCHIVE_DAYS * 86400:
                 continue
 
-            safe_title = entry["title"].replace('"', '\\"')
-            safe_summary = entry["summary"].replace('"', '\\"')
-            safe_image = entry.get("image", "").replace('"', '\\"')
+            image = entry.get("image", "")
+            # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
+            body = entry["summary"].replace("{{", "&#123;&#123;")
             dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
             day_prefix = entry["dt"].strftime("%Y-%m-%d")
             slug = hashlib.md5(entry["link"].encode("utf-8")).hexdigest()[:8]
             filepath = os.path.join(OUT_DIR, f"{day_prefix}-{slug}.md")
 
-            image_line = f'image: "{safe_image}"\n' if safe_image else ""
+            image_line = f'image: {yaml_str(image)}\n' if image else ""
             md = (
                 f'---\n'
-                f'title: "{safe_title}"\n'
+                f'title: {yaml_str(entry["title"])}\n'
                 f'date: {dt_str}\n'
-                f'source: "{entry["link"]}"\n'
-                f'summary: "{safe_summary}"\n'
+                f'source: {yaml_str(entry["link"])}\n'
+                f'summary: {yaml_str(entry["summary"])}\n'
                 f'{image_line}'
                 f'---\n\n'
-                f'{entry["summary"]}\n'
+                f'{body}\n'
             )
             with open(filepath, "w", encoding="utf-8") as f:
                 f.write(md)
