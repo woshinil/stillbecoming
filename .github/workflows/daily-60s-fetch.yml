@@ -1,0 +1,41 @@
+name: Fetch Daily 60s
+
+on:
+  schedule:
+    - cron: "30 0,2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: repo-content-push
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch daily 60s digest
+        run: python3 scripts/fetch_daily_60s.py
+
+      - name: Commit and push daily digest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/daily_60s.json
+          if git diff --cached --quiet; then
+            echo "No daily 60s update."
+          else
+            git commit -m "chore(60s): update daily digest"
+            git pull --rebase
+            git push
+          fi
