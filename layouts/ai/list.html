@@ -6,16 +6,20 @@
 
 <ul class="ai-list">
   {{ range .Pages.ByDate.Reverse }}
+    {{ $page := . }}
     {{ $src := .Params.source | default .Params.source_url | default .Params.link }}
+    {{ $srcLabel := cond (eq (.Params.source_type | default "") "aggregator") "聚合来源 ↗" "来源链接 ↗" }}
     <li class="ai-item">
       {{ with .Params.image }}
-        <img class="item-thumb" src="{{ . }}" alt="{{ $.Title }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <a class="item-thumb-link" href="{{ $page.RelPermalink }}">
+          <img class="item-thumb" src="{{ . }}" alt="{{ $page.Title }}" loading="lazy" onerror="this.parentElement.style.display='none'" />
+        </a>
       {{ end }}
       <a class="ai-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
       <div class="ai-meta">
         {{ partial "post-meta.html" . }}
         {{ with $src }}
-          <a class="source-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">来源链接 ↗</a>
+          <a class="source-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $srcLabel }}</a>
         {{ end }}
       </div>
       {{ with .Params.summary }}
