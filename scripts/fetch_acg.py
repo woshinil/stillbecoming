@@ -2,6 +2,7 @@ import datetime
 import email.utils
 import hashlib
 import html
+import json
 import os
 import re
 import urllib.parse
@@ -9,6 +10,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 TZ_CST = datetime.timezone(datetime.timedelta(hours=8))
+ARCHIVE_DAYS = 3
+EXPIRE_DAYS = 15
 
 # 纯中文动漫与游戏信源
 RSS_FEEDS = [
@@ -31,6 +34,7 @@ RSS_FEEDS = [
 KEYWORDS = ("预告", "PV", "定档", "新番", "动画", "测评", "评测", "试玩", "发售", "首曝")
 
 OUT_DIR = "content/acg"
+ARCHIVE_FILE = "data/acg_archive.json"
 MAX_NEW_PER_RUN = 5
 MAX_PER_SOURCE = 2
 
@@ -54,7 +58,6 @@ def normalize_img_url(url: str) -> str:
 
 
 def extract_image(node: ET.Element, raw_html: str) -> str:
-    # 1. 优先读取 media:thumbnail / media:content / enclosure
     for el in node.iter():
         tag = el.tag.lower()
         if tag.endswith("thumbnail"):
@@ -88,7 +91,6 @@ def extract_image(node: ET.Element, raw_html: str) -> str:
             ):
                 return url
 
-    # 2. 兜底从正文 HTML 中提取第一张 <img src="...">
     if raw_html:
         unescaped = html.unescape(raw_html)
         for m in re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', unescaped, re.I):
@@ -181,8 +183,73 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
     return items
 
 
+def load_archive() -> list[dict]:
+    if not os.path.isfile(ARCHIVE_FILE):
+        return []
+    try:
+        with open(ARCHIVE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_archive(items: list[dict]):
+    os.makedirs(os.path.dirname(ARCHIVE_FILE), exist_ok=True)
+    with open(ARCHIVE_FILE, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+
+
+def compact_and_cleanup():
+    now = datetime.datetime.now(TZ_CST)
+    archive = load_archive()
+    archive_by_src = {x.get("source"): x for x in archive if x.get("source")}
+
+    if os.path.isdir(OUT_DIR):
+        for name in os.listdir(OUT_DIR):
+            if not name.endswith(".md") or name == "_index.md":
+                continue
+            path = os.path.join(OUT_DIR, name)
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    head = f.read(1600)
+                dm = re.search(r"^date:\s*(.+)$", head, re.MULTILINE)
+                if not dm:
+                    continue
+                dt = parse_dt(dm.group(1).strip().strip('"').strip("'"))
+                age_sec = (now - dt).total_seconds()
+                if age_sec > EXPIRE_DAYS * 86400:
+                    os.remove(path)
+                    print(f"Removed expired {path}")
+                elif age_sec > ARCHIVE_DAYS * 86400:
+                    tm = re.search(r'^title:\s*"((?:[^"\\]|\\.)*)"', head, re.MULTILINE)
+                    sm = re.search(r'^source:\s*"([^"]+)"', head, re.MULTILINE)
+                    title = tm.group(1).replace('\\"', '"') if tm else name
+                    source = sm.group(1).strip() if sm else ""
+                    if source and source not in archive_by_src:
+                        archive_by_src[source] = {
+                            "title": title,
+                            "date": dt.strftime("%Y-%m-%d %H:%M"),
+                            "iso_date": dt.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+                            "source": source,
+                        }
+                    os.remove(path)
+                    print(f"Archived {path}")
+            except Exception as e:
+                print(f"Skip compact {path}: {e}")
+
+    kept = []
+    for item in archive_by_src.values():
+        dt = parse_dt(item.get("iso_date") or item.get("date") or "")
+        if (now - dt).total_seconds() <= EXPIRE_DAYS * 86400:
+            kept.append(item)
+
+    kept.sort(key=lambda x: x.get("iso_date", x.get("date", "")), reverse=True)
+    save_archive(kept)
+
+
 def existing_sources() -> set[str]:
-    seen = set()
+    seen = {x.get("source", "").strip() for x in load_archive() if x.get("source")}
     if not os.path.isdir(OUT_DIR):
         return seen
     for name in os.listdir(OUT_DIR):
@@ -202,7 +269,9 @@ def existing_sources() -> set[str]:
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+    compact_and_cleanup()
     seen = existing_sources()
+    now = datetime.datetime.now(TZ_CST)
     created = 0
 
     for label, feed_url in RSS_FEEDS:
@@ -219,6 +288,8 @@ def main():
             if created >= MAX_NEW_PER_RUN or from_this >= MAX_PER_SOURCE:
                 break
             if entry["link"] in seen:
+                continue
+            if (now - entry["dt"]).total_seconds() > EXPIRE_DAYS * 86400:
                 continue
 
             safe_title = entry["title"].replace('"', '\\"')
