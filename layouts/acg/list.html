@@ -6,10 +6,13 @@
 
 <ul class="ai-list">
   {{ range .Pages.ByDate }}
+    {{ $page := . }}
     {{ $src := .Params.source | default .Params.source_url | default .Params.link }}
     <li class="ai-item">
       {{ with .Params.image }}
-        <img class="item-thumb" src="{{ . }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+        <a class="item-thumb-link" href="{{ $page.RelPermalink }}">
+          <img class="item-thumb" src="{{ . }}" alt="{{ $page.Title }}" loading="lazy" />
+        </a>
       {{ end }}
       <a class="ai-item-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
       <div class="ai-meta">
@@ -27,7 +30,23 @@
       {{ end }}
     </li>
   {{ else }}
-    <li>暂无 ACG 动态。</li>
+    <li>暂无近期 ACG 动态。</li>
   {{ end }}
 </ul>
+
+{{ with site.Data.acg_archive }}
+  {{ if gt (len .) 0 }}
+    <details class="archive-box">
+      <summary>往期归档（3–15 天内，共 {{ len . }} 条）</summary>
+      <ul class="archive-list">
+        {{ range . }}
+          <li>
+            <span class="archive-date">{{ .date }}</span>
+            <a href="{{ .source }}" target="_blank" rel="noopener noreferrer">{{ .title }} ↗</a>
+          </li>
+        {{ end }}
+      </ul>
+    </details>
+  {{ end }}
+{{ end }}
 {{ end }}
