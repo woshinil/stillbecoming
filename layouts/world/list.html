@@ -4,36 +4,46 @@
   {{ with .Content }}<div>{{ . }}</div>{{ end }}
 </header>
 
+{{ $cats := slice "设定" "组织" "人物" }}
+
+{{ range $cat := $cats }}
+  {{ $pages := where $.Pages "Params.category" $cat }}
+  {{ with $pages }}
+    <section class="world-group">
+      <h2>{{ $cat }}</h2>
+      <ul class="world-list">
+        {{ range . }}
+          <li>
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <span class="status-badge">{{ .Params.status | default "种子" }}</span>
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}
+
+{{ $other := slice }}
+{{ range .Pages }}
+  {{ if not (in $cats .Params.category) }}
+    {{ $other = $other | append . }}
+  {{ end }}
+{{ end }}
+{{ with $other }}
+  <section class="world-group">
+    <h2>未分类</h2>
+    <ul class="world-list">
+      {{ range . }}
+        <li>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          <span class="status-badge">{{ .Params.status | default "种子" }}</span>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+{{ end }}
+
 {{ if eq (len .Pages) 0 }}
   <p>暂无世界观资料。</p>
-{{ else }}
-  {{ range .Pages.GroupByParam "category" }}
-    <section class="world-group">
-      <h2>{{ .Key }}</h2>
-      <ul class="world-list">
-        {{ range .Pages }}
-          <li>
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            <span class="status-badge">{{ .Params.status | default "种子" }}</span>
-          </li>
-        {{ end }}
-      </ul>
-    </section>
-  {{ end }}
-
-  {{ $uncat := where .Pages "Params.category" nil }}
-  {{ if gt (len $uncat) 0 }}
-    <section class="world-group">
-      <h2>未分类</h2>
-      <ul class="world-list">
-        {{ range $uncat }}
-          <li>
-            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-            <span class="status-badge">{{ .Params.status | default "种子" }}</span>
-          </li>
-        {{ end }}
-      </ul>
-    </section>
-  {{ end }}
 {{ end }}
 {{ end }}
