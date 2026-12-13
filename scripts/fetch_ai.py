@@ -5,8 +5,10 @@ import html
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 
 TZ_CST = datetime.timezone(datetime.timedelta(hours=8))
 KEEP_DAYS = 3
@@ -92,6 +94,73 @@ def extract_image(node: ET.Element, raw_html: str) -> str:
     return ""
 
 
+class MetaImage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "meta":
+            return
+        a = dict(attrs)
+        key = (a.get("property") or a.get("name") or "").lower()
+        if key in ("og:image", "twitter:image") and a.get("content"):
+            self.found.setdefault(key, a["content"].strip())
+
+
+def page_image(link: str) -> str:
+    # Google News 是跳转页，抓到的只会是谷歌图标
+    if not link.startswith(("http://", "https://")) or "news.google.com" in link:
+        return ""
+    try:
+        req = urllib.request.Request(
+            link, headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"}
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            text = resp.read(600_000).decode("utf-8", "ignore")
+        parser = MetaImage()
+        parser.feed(text)
+        url = parser.found.get("og:image") or parser.found.get("twitter:image")
+        return normalize_img_url(urllib.parse.urljoin(link, url)) if url else ""
+    except Exception as e:
+        print(f"No image for {link}: {e}")
+        return ""
+
+
+def tidy_summary(text: str) -> str:
+    # Hacker News 订阅源的摘要只有网址和分数
+    if "Comments URL:" not in text:
+        return text[:180]
+    points = re.search(r"Points:\s*(\d+)", text)
+    comments = re.search(r"Comments:\s*(\d+)", text)
+    if points and comments:
+        return f"Hacker News 热议：{points[1]} 分，{comments[1]} 条评论"
+    return "Hacker News 论坛热议"
+
+
+def backfill_images(limit: int = 20):
+    # 给已有条目补图；没找到就写空值，下次不再重试
+    done = 0
+    for name in sorted(os.listdir(OUT_DIR), reverse=True):
+        if done >= limit:
+            break
+        if not name.endswith(".md") or name == "_index.md":
+            continue
+        path = os.path.join(OUT_DIR, name)
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+        front = text.split("\n---", 1)[0]
+        if re.search(r"^image:", front, re.MULTILINE):
+            continue
+        m = re.search(r'^source:[ \t]*"?([^"\n]+?)"?[ \t]*$', front, re.MULTILINE)
+        if not m:
+            continue
+        line = f"\nimage: {yaml_str(page_image(m[1]))}"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text[: m.end()] + line + text[m.end() :])
+        done += 1
+
+
 def parse_dt(raw: str) -> datetime.datetime:
     now = datetime.datetime.now(TZ_CST)
     if not raw:
@@ -139,7 +208,7 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
-                "summary": desc[:180],
+                "summary": tidy_summary(desc),
                 "dt": pub,
                 "image": image,
             })
@@ -163,7 +232,7 @@ def parse_feed(xml_bytes: bytes, label: str) -> list[dict]:
             items.append({
                 "title": f"[{label}] {title}",
                 "link": link,
-                "summary": desc[:180],
+                "summary": tidy_summary(desc),
                 "dt": pub,
                 "image": image,
             })
@@ -191,7 +260,7 @@ def fetch_github_updates() -> list[dict]:
                 items.append({
                     "title": f"[GitHub ★{stars}] {name}",
                     "link": link,
-                    "summary": desc[:180],
+                    "summary": tidy_summary(desc),
                     "dt": pub,
                     "image": "",
                 })
@@ -290,7 +359,7 @@ def save_entry(entry: dict, seen: set[str]) -> bool:
     final_body = as_text(ai.get("body")) or entry["summary"]
     # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
     final_body = final_body.replace("{{", "&#123;&#123;")
-    image = entry.get("image", "")
+    image = entry.get("image", "") or page_image(entry["link"])
 
     dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
     day_prefix = entry["dt"].strftime("%Y-%m-%d")
@@ -341,6 +410,7 @@ def cleanup_old_posts():
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     cleanup_old_posts()
+    backfill_images()
     seen = existing_sources()
     created = 0
 
