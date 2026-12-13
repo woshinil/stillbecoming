@@ -17,13 +17,18 @@ timeZone = "Asia/Shanghai"
   name = "AI 热点"
   pageRef = "/ai"
   weight = 20
+  
+[[menus.main]]
+  name = "ACG"
+  pageRef = "/acg"
+  weight = 30
 
 [[menus.main]]
   name = "世界观"
   pageRef = "/world"
-  weight = 30
+  weight = 40
 
 [[menus.main]]
   name = "随笔"
   pageRef = "/notes"
-  weight = 40
+  weight = 50
