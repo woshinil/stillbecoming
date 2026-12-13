@@ -4,6 +4,9 @@
     <h1>{{ .Title }}</h1>
     <div class="post-meta">
       {{ partial "post-meta.html" . }}
+      {{ with .Params.world }}
+        <span>世界观：{{ . }}</span>
+      {{ end }}
       {{ with .Params.category }}
         <span>分类：{{ . }}</span>
       {{ end }}
@@ -23,6 +26,23 @@
   <div class="post-content">
     {{ .Content }}
   </div>
+
+  {{ with .Params.world }}
+    {{ $others := where (where $.Site.RegularPages "Params.world" .) "RelPermalink" "ne" $.RelPermalink }}
+    {{ with $others }}
+      <section class="world-group" style="margin-top:2rem;">
+        <h2>同一世界观</h2>
+        <ul class="world-list">
+          {{ range . }}
+            <li>
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <span class="status-badge">{{ .Params.category }}</span>
+            </li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
+  {{ end }}
 
   {{ with .CurrentSection }}
     <a class="back-link" href="{{ .RelPermalink }}">← 返回{{ .Title }}</a>
