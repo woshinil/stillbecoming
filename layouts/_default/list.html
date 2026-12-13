@@ -1,0 +1,29 @@
+{{ define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div>{{ . }}</div>{{ end }}
+</header>
+
+<ul class="notes-list">
+  {{ range .Pages.ByDate.Reverse }}
+    <li class="note-item">
+      <a class="note-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      <div class="note-meta">
+        {{ partial "post-meta.html" . }}
+        {{ with .Params.tag }}
+          <span class="note-tag">#{{ . }}</span>
+        {{ end }}
+      </div>
+      {{ with .Params.summary }}
+        <p class="note-summary">{{ . }}</p>
+      {{ else }}
+        {{ with .Summary }}
+          <p class="note-summary">{{ . | plainify | truncate 120 }}</p>
+        {{ end }}
+      {{ end }}
+    </li>
+  {{ else }}
+    <li>暂无内容，正在生长中。</li>
+  {{ end }}
+</ul>
+{{ end }}

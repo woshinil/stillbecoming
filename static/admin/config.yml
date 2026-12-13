@@ -60,3 +60,17 @@ collections:
       - { label: "标签", name: "tag", widget: "string", required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
       - { label: "正文", name: "body", widget: "markdown" }
+
+  - name: "60s"
+    label: "60s 读懂世界"
+    folder: "content/60s"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+      - { label: "核心答案", name: "summary", widget: "text", required: false }
+      - { label: "来源", name: "source", widget: "string", required: false }
+      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
+      - { label: "正文", name: "body", widget: "markdown" }
+      - { label: "自动抓取", name: "auto_generated", widget: "hidden", default: false }

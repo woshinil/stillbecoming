@@ -29,6 +29,63 @@
   </div>
 </section>
 
+<section class="sixty-switch" aria-label="60s 切换区">
+  <div class="sixty-switch-tabs" role="tablist">
+    <button type="button" class="sixty-tab is-active" data-sixty-tab="sixty" role="tab" aria-selected="true">60s 读懂世界</button>
+    <button type="button" class="sixty-tab" data-sixty-tab="daily" role="tab" aria-selected="false">今日速览</button>
+  </div>
+
+  <div class="sixty-panel" data-sixty-panel="sixty">
+    {{ $sixty := first 3 (where .Site.RegularPages "Section" "60s").ByDate.Reverse }}
+    {{ if $sixty }}
+      <ul class="sixty-list">
+        {{ range $sixty }}
+          <li class="sixty-item">
+            <a class="sixty-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            <div class="sixty-meta">{{ partial "post-meta.html" . }}</div>
+            {{ with .Params.summary }}<p class="sixty-summary">{{ . }}</p>{{ end }}
+          </li>
+        {{ end }}
+      </ul>
+    {{ else }}
+      <p class="sixty-empty">第一篇正在生长中，敬请期待。</p>
+    {{ end }}
+    <a class="sixty-more" href="{{ "/60s/" | relURL }}">查看全部 →</a>
+  </div>
+
+  <div class="sixty-panel" data-sixty-panel="daily" hidden>
+    {{ with site.Data.daily_60s }}
+      {{ with .date }}<p class="sixty-daily-date">{{ . }}</p>{{ end }}
+      {{ with .news }}
+        <ol class="sixty-daily-list">
+          {{ range . }}<li>{{ . }}</li>{{ end }}
+        </ol>
+      {{ end }}
+      {{ with .tip }}<p class="sixty-tip">微语：{{ . }}</p>{{ end }}
+      {{ with .source }}<p class="sixty-source">来源：<a href="{{ . }}" target="_blank" rel="noopener noreferrer">60s 接口</a></p>{{ end }}
+    {{ else }}
+      <p class="sixty-empty">暂无速览。</p>
+    {{ end }}
+  </div>
+</section>
+<script>
+  (function () {
+    var tabs = document.querySelectorAll("[data-sixty-tab]");
+    var panels = document.querySelectorAll("[data-sixty-panel]");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) {
+          t.classList.toggle("is-active", t === tab);
+          t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        });
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-sixty-panel") !== tab.getAttribute("data-sixty-tab");
+        });
+      });
+    });
+  })();
+</script>
+
 {{ $recent := first 5 (where .Site.RegularPages "Section" "in" (slice "ai" "world" "notes")).ByDate.Reverse }}
 {{ if gt (len $recent) 0 }}
 <section class="recent-section">

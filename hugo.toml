@@ -14,6 +14,11 @@ timeZone = "Asia/Shanghai"
   weight = 10
 
 [[menus.main]]
+  name = "60s 读懂世界"
+  pageRef = "/60s"
+  weight = 15
+
+[[menus.main]]
   name = "AI 热点"
   pageRef = "/ai"
   weight = 20
