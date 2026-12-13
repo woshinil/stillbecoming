@@ -8,6 +8,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 
 TZ_CST = datetime.timezone(datetime.timedelta(hours=8))
 ARCHIVE_DAYS = 3
@@ -99,6 +100,62 @@ def extract_image(node: ET.Element, raw_html: str) -> str:
                 return url
 
     return ""
+
+
+class MetaImage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "meta":
+            return
+        a = dict(attrs)
+        key = (a.get("property") or a.get("name") or "").lower()
+        if key in ("og:image", "twitter:image") and a.get("content"):
+            self.found.setdefault(key, a["content"].strip())
+
+
+def page_image(link: str) -> str:
+    # Google News 是跳转页，抓到的只会是谷歌图标
+    if not link.startswith(("http://", "https://")) or "news.google.com" in link:
+        return ""
+    try:
+        req = urllib.request.Request(
+            link, headers={"User-Agent": "Mozilla/5.0 (compatible; StillBecoming/1.0)"}
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            text = resp.read(600_000).decode("utf-8", "ignore")
+        parser = MetaImage()
+        parser.feed(text)
+        url = parser.found.get("og:image") or parser.found.get("twitter:image")
+        return normalize_img_url(urllib.parse.urljoin(link, url)) if url else ""
+    except Exception as e:
+        print(f"No image for {link}: {e}")
+        return ""
+
+
+def backfill_images(limit: int = 20):
+    # 给已有条目补图；没找到就写空值，下次不再重试
+    done = 0
+    for name in sorted(os.listdir(OUT_DIR), reverse=True):
+        if done >= limit:
+            break
+        if not name.endswith(".md") or name == "_index.md":
+            continue
+        path = os.path.join(OUT_DIR, name)
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+        front = text.split("\n---", 1)[0]
+        if re.search(r"^image:", front, re.MULTILINE):
+            continue
+        m = re.search(r'^source:[ \t]*"?([^"\n]+?)"?[ \t]*$', front, re.MULTILINE)
+        if not m:
+            continue
+        line = f"\nimage: {yaml_str(page_image(m[1]))}"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text[: m.end()] + line + text[m.end() :])
+        done += 1
 
 
 def parse_dt(raw: str) -> datetime.datetime:
@@ -282,6 +339,7 @@ def existing_sources() -> set[str]:
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     compact_and_cleanup()
+    backfill_images()
     seen = existing_sources()
     now = datetime.datetime.now(TZ_CST)
     created = 0
@@ -304,7 +362,7 @@ def main():
             if (now - entry["dt"]).total_seconds() > ARCHIVE_DAYS * 86400:
                 continue
 
-            image = entry.get("image", "")
+            image = entry.get("image", "") or page_image(entry["link"])
             # 防止正文里的 {{ 被 Hugo 当成短代码，导致整站构建失败
             body = entry["summary"].replace("{{", "&#123;&#123;")
             dt_str = entry["dt"].strftime("%Y-%m-%dT%H:%M:%S+08:00")
