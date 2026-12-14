@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta id="theme-color-meta" name="theme-color" content="#14191B">
+  <meta id="theme-color-meta" name="theme-color" content="#131c26">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
   {{ $desc := .Site.Params.description }}
   {{ with .Description }}{{ $desc = . }}{{ end }}
@@ -26,15 +26,15 @@
       var saved = localStorage.getItem("theme") || "dark";
       document.documentElement.setAttribute("data-theme", saved);
       var meta = document.getElementById("theme-color-meta");
-      if (meta) meta.setAttribute("content", saved === "dark" ? "#14191B" : "#F7F8F6");
+      if (meta) meta.setAttribute("content", saved === "dark" ? "#131c26" : "#f4f1e8");
     })();
   </script>
   <link rel="stylesheet" href="{{ "style.css" | relURL }}?v={{ now.Unix }}">
 </head>
-<body>
+<body class="{{ if .IsHome }}is-home{{ end }}">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="{{ "/" | relURL }}">{{ .Site.Title }}</a>
+      <a class="brand" href="{{ "/" | relURL }}">Still <b>Becoming</b></a>
       <div class="header-actions">
         <button id="theme-toggle" class="header-btn" type="button" aria-label="切换白天或黑夜模式">白天</button>
         <button id="menu-toggle" class="header-btn" type="button" aria-label="打开导航菜单" aria-expanded="false">☰ 菜单</button>
@@ -45,24 +45,27 @@
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
   <aside id="side-drawer" class="side-drawer" aria-label="侧边导航">
     <div class="drawer-header">
-      <span>导航</span>
+      <span class="drawer-brand">Still <b>Becoming</b></span>
       <button id="drawer-close" class="header-btn" type="button" aria-label="关闭菜单">✕</button>
     </div>
     <nav class="drawer-nav">
       {{ $current := . }}
+      {{ $notes := dict "/" "仍在生长，尚未定型" "/60s/" "一分钟，读懂一个问题" "/ai/" "机器在看的前沿信号" "/acg/" "游戏与动画的动静" "/world/" "工业化现代修仙档案" "/notes/" "未定型的想法" }}
       {{ range .Site.Menus.main }}
-        <a href="{{ .URL | relURL }}"{{ if or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }} class="active"{{ end }}>{{ .Name }}</a>
+        <a href="{{ .URL | relURL }}"{{ if or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }} class="active"{{ end }}>{{ .Name }}{{ with index $notes .URL }}<small>{{ . }}</small>{{ end }}</a>
       {{ end }}
     </nav>
+    <div class="drawer-foot">stillbecoming.cv<br>个人数字空间 · 慢慢长</div>
   </aside>
 
-  <main class="container">
+  <main class="{{ if .IsHome }}home-main{{ else }}container{{ end }}">
     {{ block "main" . }}{{ end }}
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      © {{ now.Format "2006" }} {{ .Site.Title }}
+    <div class="footer-inner">
+      <span>{{ .Site.Title }} — 仍在生长，尚未定型</span>
+      <span>© {{ now.Format "2006" }} · stillbecoming.cv · Hugo + Cloudflare</span>
     </div>
   </footer>
 
@@ -79,7 +82,7 @@
       function syncTheme() {
         var current = root.getAttribute("data-theme") || "dark";
         if (themeBtn) themeBtn.textContent = current === "dark" ? "白天" : "黑夜";
-        if (themeMeta) themeMeta.setAttribute("content", current === "dark" ? "#14191B" : "#F7F8F6");
+        if (themeMeta) themeMeta.setAttribute("content", current === "dark" ? "#131c26" : "#f4f1e8");
       }
 
       syncTheme();
@@ -103,6 +106,7 @@
       if (menuBtn) menuBtn.addEventListener("click", function () { setDrawer(true); });
       if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
       if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setDrawer(false); });
     })();
   </script>
 </body>
