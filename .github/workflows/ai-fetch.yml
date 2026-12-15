@@ -31,11 +31,15 @@ jobs:
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
         run: python3 scripts/fetch_ai.py
 
+      - name: Fetch daily 60s digest
+        run: python3 scripts/fetch_daily_60s.py || true
+
       - name: Commit and push new posts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add content/ai
+          git add data/daily_60s.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No new posts."
           else
