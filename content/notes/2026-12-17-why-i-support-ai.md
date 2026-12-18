@@ -4,6 +4,7 @@ date: 2026-12-17
 tags: ["思考", "AI"]
 summary: "从 2022 年说起：我支持 AI 技术发展，也反感部分绘圈群体的双重标准。要求尊重，就应该双向尊重。"
 auto_generated: false
+draft: true
 ---
 
 这件事要从 2022 年说起。
