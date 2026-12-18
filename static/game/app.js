@@ -73,7 +73,13 @@ state.relations[c.who] = clamp(state.relations[c.who] + delta);
 }
 state.morale = clamp(state.morale + (opt.morale || 0));
 (opt.tags || []).forEach(function (t) { if (!hasTag(state, t)) state.tags.push(t);});
-state.choices.push({ nodeId: node.id, key: key});
+/* recordAppendIf 在选择当下按当时关系值判定并记录，终局不再倒查 */
+var choice = { nodeId: node.id, key: key};
+if (opt.recordAppendIf) {
+var rc = opt.recordAppendIf;
+choice.recordAppend = state.relations[rc.relation] <= rc.lte? rc.text: null;
+}
+state.choices.push(choice);
 return opt;
 }
 
@@ -162,7 +168,10 @@ var C = DATA.chronicle;
 var records = state.choices.map(function (ch) {
 var opt = optionOf(ch.nodeId, ch.key);
 var text = opt.record;
-if (opt.recordAppendIf) {
+if (Object.prototype.hasOwnProperty.call(ch, 'recordAppend')) {
+if (ch.recordAppend) text += ch.recordAppend;
+} else if (opt.recordAppendIf) {
+/* 旧存档无 recordAppend 字段：安全降级，按当前关系值判定 */
 var cond = opt.recordAppendIf;
 if (state.relations[cond.relation] <= cond.lte) text += cond.text;
 }
@@ -304,6 +313,10 @@ if (cls) n.className = cls;
 if (text!== undefined) n.textContent = text;
 return n;
 }
+function labelClass(historyLabel) {
+/* 【演绎】用墨灰，【史载行为】【史载结果】保留朱印红 */
+return historyLabel === '\u3010\u6f14\u7ece\u3011'? 'option-label label-yanyi': 'option-label';
+}
 function button(label, cls, onClick) {
 var b = el('button', cls, label);
 b.type = 'button';
@@ -386,7 +399,7 @@ state.stage = 'transition';
 save(state); render();
 });
 b.appendChild(el('span', 'option-text', opt.text));
-b.appendChild(el('span', 'option-label', opt.historyLabel));
+b.appendChild(el('span', labelClass(opt.historyLabel), opt.historyLabel));
 list.appendChild(b);
 });
 box.appendChild(list);
@@ -432,7 +445,7 @@ if (locked) return;
 chooseFinale(state, opt.key); save(state); render();
 });
 b.appendChild(el('span', 'option-text', opt.text));
-b.appendChild(el('span', 'option-label', opt.historyLabel));
+b.appendChild(el('span', labelClass(opt.historyLabel), opt.historyLabel));
 if (locked) {
 b.disabled = true;
 b.appendChild(el('span', 'locked-hint', opt.lockedHint));
