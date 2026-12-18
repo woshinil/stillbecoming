@@ -41,3 +41,8 @@ enableRobotsTXT = true
 
 [taxonomies]
   tag = "tags"
+
+[[menus.main]]
+  name = "史海浮沉"
+  url = "/game/"
+  weight = 60

@@ -50,7 +50,7 @@
     </div>
     <nav class="drawer-nav">
       {{ $current := . }}
-      {{ $notes := dict "/" "仍在生长，尚未定型" "/60s/" "一分钟，读懂一个问题" "/ai/" "机器在看的前沿信号" "/acg/" "游戏与动画的动静" "/world/" "工业化现代修仙档案" "/notes/" "未定型的想法" }}
+      {{ $notes := dict "/" "仍在生长，尚未定型" "/60s/" "一分钟，读懂一个问题" "/ai/" "机器在看的前沿信号" "/acg/" "游戏与动画的动静" "/world/" "工业化现代修仙档案" "/notes/" "未定型的想法" "/game/" "霍去病 · 历史扮演" }}
       {{ range .Site.Menus.main }}
         <a href="{{ .URL | relURL }}"{{ if or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) }} class="active"{{ end }}>{{ .Name }}{{ with index $notes .URL }}<small>{{ . }}</small>{{ end }}</a>
       {{ end }}
