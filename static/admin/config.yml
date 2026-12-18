@@ -45,7 +45,7 @@ collections:
       - { label: "所属世界观", name: "world", widget: "select", options: ["工业化现代修仙"], default: "工业化现代修仙" }
       - { label: "分类", name: "category", widget: "select", options: ["设定", "组织", "人物"], default: "设定" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
-      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
+      - { label: "成长状态", name: "status", widget: "select", options: ["种子", "成长中", "暂定稿"], default: "成长中" }
       - { label: "正文", name: "body", widget: "markdown" }
 
   - name: "notes"
@@ -56,7 +56,7 @@ collections:
     fields:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
-      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "种子" }
+      - { label: "成长状态", name: "status", widget: "select", options: ["种子", "成长中", "暂定稿"], default: "种子" }
       - { label: "标签", name: "tags", widget: "list", required: false }
       - { label: "更新日期", name: "lastmod", widget: "datetime", format: "YYYY-MM-DD", time_format: false, required: false }
       - { label: "摘要", name: "summary", widget: "text", required: false }
@@ -72,7 +72,7 @@ collections:
       - { label: "日期", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
       - { label: "核心答案", name: "summary", widget: "text", required: false }
       - { label: "来源", name: "source", widget: "string", required: false }
-      - { label: "生长状态", name: "status", widget: "select", options: ["种子", "生长中", "暂定稿"], default: "生长中" }
+      - { label: "成长状态", name: "status", widget: "select", options: ["种子", "成长中", "暂定稿"], default: "成长中" }
       - { label: "标签", name: "tags", widget: "list", required: false }
       - label: "参考来源"
         name: "sources"

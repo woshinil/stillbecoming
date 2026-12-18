@@ -1,24 +1,13 @@
 {{ define "main" }}
 <header class="v4-hero">
   <img class="v4-hero-img" id="season-banner" src="{{ "/season-winter.webp" | relURL }}" alt="四季风景油画" width="1536" height="1024" fetchpriority="high" decoding="async" />
-  <script>
-    (function () {
-      var m = new Date().getMonth() + 1;
-      var s = (m >= 3 && m <= 5) ? "spring" : (m >= 6 && m <= 8) ? "summer" : (m >= 9 && m <= 11) ? "autumn" : "winter";
-      if (s !== "winter") {
-        var img = document.getElementById("season-banner");
-        var probe = new Image();
-        probe.onload = function () { img.src = probe.src; };
-        probe.src = "/season-" + s + ".webp";
-      }
-    })();
-  </script>
+  {{/* 四季图探针已停用：static/ 目前仅有 season-winter.webp，补齐春/夏/秋图后再启用，避免无效 404。 */}}
   <div class="v4-hero-fade"></div>
   <div class="v4-vert" aria-hidden="true">雪原 · 小木屋 · 弯月与落日</div>
-  <div class="v4-seal" aria-hidden="true">仍在生长</div>
+  <div class="v4-seal" aria-hidden="true">仍在成长</div>
   <div class="v4-hero-text">
     <p class="v4-kicker">个人数字空间 · stillbecoming.cv</p>
-    <h1 class="v4-title">仍在生长，<span class="v4-title-l2">尚未定型。</span></h1>
+    <h1 class="v4-title">仍在成长，<span class="v4-title-l2">尚未定型。</span></h1>
     <div class="v4-hero-sub">{{ .Content }}</div>
   </div>
 </header>
@@ -63,7 +52,7 @@
         </ul>
         <a class="v4-more" href="{{ "/60s/" | relURL }}">查看全部 →</a>
       {{ else }}
-        <p>核心答案、机制解释、一个常被忽略的误区，附原始来源。第一篇正在生长中——左边的今日速览已经先跑起来了。</p>
+        <p>核心答案、机制解释、一个常被忽略的误区，附原始来源。第一篇正在成长中——左边的今日速览已经先跑起来了。</p>
       {{ end }}
     </div>
   </section>
@@ -91,6 +80,7 @@
       <div class="v4-sidenotes">
         <div class="v4-sn"><b>在追踪</b><span>AI 前沿信号与工具演进，机器每天替我看着，我只挑值得留下的。</span></div>
         <div class="v4-sn"><b>在构建</b><span>工业化现代修仙世界观档案，当修仙被纳入工业体系，大道还剩几条，慢慢推敲。</span></div>
+        <div class="v4-sn"><b>在做</b><span><a href="{{ "/game/" | relURL }}">《史海浮沉》</a>——历史角色扮演小游戏（霍去病七节点已上线），手机直接可玩。</span></div>
         <div class="v4-sn"><b>在写</b><span>随笔与未定型的想法，不赶进度，不追热点，长成什么样算什么样。</span></div>
         <div class="v4-sn"><b>GitHub</b><span><a href="https://github.com/woshinil" target="_blank" rel="noopener noreferrer">github.com/woshinil</a></span></div>
       </div>
@@ -111,7 +101,7 @@
         <div class="v4-work-meta">{{ partial "post-meta.html" $p }}</div>
       </article>
       {{ else }}
-      <p class="sixty-empty">暂无创作，正在生长中。</p>
+      <p class="sixty-empty">暂无创作，正在成长中。</p>
       {{ end }}
     </aside>
   </section>

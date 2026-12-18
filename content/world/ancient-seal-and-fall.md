@@ -3,7 +3,7 @@ title: "上古断路与第一仙陨落"
 world: "工业化现代修仙"
 category: "设定"
 date: 2026-12-17
-status: "生长中"
+status: "成长中"
 tags: ["世界观", "工业化现代修仙"]
 summary: "上古幕后黑手封锁成仙路、第一仙许木木重创陨落，留下了整个现代修仙界最大的历史断层与暗线。"
 auto_generated: false

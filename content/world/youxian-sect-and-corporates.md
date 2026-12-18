@@ -3,7 +3,7 @@ title: "游仙宗与现代工业仙门"
 world: "工业化现代修仙"
 category: "组织"
 date: 2026-12-17
-status: "生长中"
+status: "成长中"
 tags: ["世界观", "工业化现代修仙"]
 summary: "成仙路断绝后，外界宗门演变成资本化、流水线化的巨型企业，而游仙宗成了主角团自由整活的避风港。"
 auto_generated: false

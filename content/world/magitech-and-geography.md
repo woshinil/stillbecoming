@@ -3,7 +3,7 @@ title: "法宝科技与世界地理"
 world: "工业化现代修仙"
 category: "设定"
 date: 2026-12-17
-status: "生长中"
+status: "成长中"
 tags: ["世界观", "工业化现代修仙"]
 summary: "灵能重工与日常法宝共同构成现代修仙的生活质感，世界则被划分为现代仙城、宗门净土与上古绝地三层。"
 auto_generated: false

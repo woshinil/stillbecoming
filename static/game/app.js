@@ -293,7 +293,11 @@ function resetSave() { storage.remove();}
 
 /* ---------- 浏览器界面 ---------- */
 function initUI() {
-var state = load() || createGame();
+var state = load();
+if (!state) {
+state = createGame();
+try { if (localStorage.getItem('theme') === 'dark') state.theme = 'ink'; } catch (e) {}
+}
 var app = document.getElementById('app');
 var themeBtn = document.getElementById('theme-toggle');
 
@@ -463,6 +467,10 @@ var box = el('section', 'panel chronicle');
 box.appendChild(el('p', 'kicker', '史海浮沉'));
 box.appendChild(el('h2', 'node-title', '《史官录》'));
 var scroll = el('div', 'scroll');
+var sealText = state.ending === 'rewrite'? '改命': (state.ending === 'fallen'? '绝笔': '正史');
+var seal = el('span', 'scroll-seal', sealText);
+seal.setAttribute('aria-hidden', 'true');
+scroll.appendChild(seal);
 buildChronicle(state).forEach(function (part) {
 scroll.appendChild(el('h3', 'scroll-heading', part.heading));
 part.lines.forEach(function (line) {

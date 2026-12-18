@@ -172,6 +172,7 @@ body {
 }
 
 .scroll {
+  position: relative;
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 20px 18px;
@@ -199,4 +200,16 @@ body {
   .game-title { font-size: 34px; }
   .panel { padding: 22px 18px; }
   .body-text, .transition-text { font-size: 16px; }
+}
+
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.035; z-index: 60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.scroll-seal {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 13px; line-height: 1.35; padding: 7px 5px;
+  writing-mode: vertical-rl; letter-spacing: 0.25em;
+  border-radius: 2px; transform: rotate(2deg); opacity: 0.9;
 }

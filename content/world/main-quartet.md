@@ -4,7 +4,7 @@ world: "工业化现代修仙"
 category: "人物"
 date: 2026-12-13
 lastmod: 2026-12-17
-status: "生长中"
+status: "成长中"
 tags: ["世界观", "工业化现代修仙"]
 summary: "地球穿越者容器、反差萌第一仙、重械改装狂魔损友与降维打击护短大师姐，共同撑起整套轻喜剧日常与主线暗涌。"
 auto_generated: false
