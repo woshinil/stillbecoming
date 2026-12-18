@@ -5,3 +5,4 @@
 - 设计总稿 `PROJECT.md` 入仓，建立 `docs/history-game/` 文档目录与 `static/game/` 代码预留目录。
 - 总稿更新：明确同行机制为 Phase 2、人物解锁为长期设计，剧本细节引用规格文件不重复抄录。
 - 新增 `huoqubing_v0.3.md`：霍去病七节点设计表与文字稿 v0.3（Phase 1 唯一剧情与数据规格稿）。
+- 文档治理结构定为「2 权威＋3 辅助」；霍去病规格稿升至 v0.3.1（文件名不重命名），史实标签与 `matchesHistoricalOutcome` 结果对照字段严格分离。
