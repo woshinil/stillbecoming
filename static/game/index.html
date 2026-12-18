@@ -1,21 +1,2372 @@
 <!DOCTYPE html>
-<html lang="zh-cn" data-theme="paper">
+<html lang="zh-CN" data-theme="paper" data-scene="changan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>史海浮沉 · 霍去病 — Still Becoming</title>
-<meta name="description" content="以第二人称走过霍去病的七个人生节点，在两难抉择后读一份属于你的《史官录》。">
-<link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --bg: #efe6d5;
+    --surface: #faf4e8;
+    --card: #fffdf7;
+    --ink: #26211c;
+    --ink-soft: #52483c;
+    --muted: #847664;
+    --line: #dccfb8;
+    --line-soft: #e9dfd0;
+    --accent: #a63a2e;
+    --accent-soft: rgba(166, 58, 46, 0.10);
+    --accent-ink: #fdf8ec;
+    --gold: #9a7943;
+    --gold-soft: rgba(154, 121, 67, 0.12);
+    --good: #3c6e47;
+    --good-soft: rgba(60, 110, 71, 0.12);
+    --bad: #a63a2e;
+    --shadow: 0 8px 28px rgba(42, 32, 18, 0.08);
+    --scene-glow: rgba(154, 121, 67, 0.14);
+  }
+  html[data-theme="ink"] {
+    --bg: #111821;
+    --surface: #182230;
+    --card: #1d293a;
+    --ink: #eae3d5;
+    --ink-soft: #c5beb0;
+    --muted: #8e9ba9;
+    --line: #2d3c4f;
+    --line-soft: #243142;
+    --accent: #d96b5c;
+    --accent-soft: rgba(217, 107, 92, 0.16);
+    --accent-ink: #fff8f2;
+    --gold: #cfa968;
+    --gold-soft: rgba(207, 169, 104, 0.14);
+    --good: #6eb37e;
+    --good-soft: rgba(110, 179, 126, 0.15);
+    --bad: #e07668;
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    --scene-glow: rgba(207, 169, 104, 0.10);
+  }
+
+  /* 场景氛围层微调 */
+  html[data-scene="desert"] { --scene-glow: rgba(196, 134, 62, 0.18); }
+  html[data-scene="palace"] { --scene-glow: rgba(166, 58, 46, 0.14); }
+  html[data-scene="changan"] { --scene-glow: rgba(120, 132, 148, 0.15); }
+  html[data-scene="qilian"] { --scene-glow: rgba(74, 112, 128, 0.18); }
+  html[data-scene="hunting"] { --scene-glow: rgba(96, 118, 76, 0.18); }
+  html[data-scene="sickroom"] { --scene-glow: rgba(105, 86, 98, 0.18); }
+  html[data-scene="camp"] { --scene-glow: rgba(182, 102, 48, 0.17); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, var(--scene-glow) 0%, transparent 56%), var(--bg);
+    color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    min-height: 100svh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color .35s ease, color .25s ease;
+    overflow-x: hidden;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.032;
+    z-index: 90;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* 顶部导航 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .back-home {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding-right: 6px;
+    margin-right: 2px;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .back-home:hover { color: var(--accent); }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    letter-spacing: 0.25em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .chip-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color .18s, color .18s, background-color .18s;
+    white-space: nowrap;
+    position: relative;
+  }
+  .chip-btn::after { content: ""; position: absolute; inset: -8px 0; }
+  .chip-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .chip-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .unread-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* 主容器 */
+  .shell {
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 14px max(14px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ========== 屏 1：开局人物卡 ========== */
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 28px 22px 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    text-align: center;
+    margin: auto 0;
+  }
+  .intro-card::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .intro-kicker {
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+  .crest {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 14px;
+    display: block;
+  }
+  .hero-name {
+    margin: 0;
+    font-size: 40px;
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+    font-weight: 700;
+  }
+  .hero-sub {
+    margin: 6px 0 16px;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+  }
+  .trait-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .trait-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+  }
+  .intro-quote {
+    margin: 0 auto 18px;
+    max-width: 390px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+  }
+  .intro-hint {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .resume-link {
+    margin-top: 12px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 10px;
+  }
+  .resume-link:hover { color: var(--accent); }
+
+  /* ========== 屏 2：人生模拟器主界面 ========== */
+  .hud {
+    position: sticky;
+    top: 49px;
+    z-index: 30;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px 10px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hud-id {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .hud-name { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; }
+  .hud-age { font-size: 13px; color: var(--accent); font-weight: 600; }
+  .hud-scene {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .hud-rank {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .dossier-btn {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    position: relative;
+  }
+  .dossier-btn::after { content: ""; position: absolute; inset: -11px 0; }
+  .dossier-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hud-meters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .meter { display: flex; flex-direction: column; gap: 4px; }
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .meter-val { color: var(--ink-soft); font-weight: 600; }
+  .meter-segs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    height: 5px;
+  }
+  .meter-seg {
+    border-radius: 2px;
+    background: var(--line-soft);
+    transition: background-color .3s ease;
+  }
+  .meter-seg.on { background: var(--ink-soft); }
+  .meter-seg.high { background: var(--gold); }
+  .meter-seg.low { background: var(--accent); }
+
+  .age-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .age-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--line-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .age-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  /* 纵向时间轴流 */
+  .timeline {
+    position: relative;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 10px;
+    bottom: 10px;
+    width: 1.5px;
+    background: var(--line);
+  }
+
+  /* 过往折叠纪事 */
+  .past-entry {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: border-color .18s;
+  }
+  .past-entry:hover { border-color: var(--line); }
+  .past-entry::before {
+    content: "";
+    position: absolute;
+    left: -17px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+  }
+  .past-entry.is-daily::before {
+    background: var(--muted);
+    width: 6px;
+    height: 6px;
+    left: -16px;
+    top: 15px;
+  }
+  .past-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .past-title { font-weight: 600; color: var(--ink); }
+  .past-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .past-choice {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .past-detail {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line-soft);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    display: none;
+  }
+  .past-entry.open .past-detail { display: block; }
+
+  /* 当前活跃节点卡 */
+  .active-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    animation: riseIn .3s ease-out;
+  }
+  .active-card::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 22px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .active-card.is-daily {
+    border-style: dashed;
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .node-era {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.14em;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kind-pill {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .kind-pill.daily {
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .node-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .node-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .scene-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* 氛围起势句 */
+  .atmosphere-line {
+    margin: 0 0 10px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .node-body {
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.92;
+    color: var(--ink);
+  }
+
+  /* 人物对话气泡卡 */
+  .dialogue-card {
+    margin: 10px 0 12px;
+    padding: 11px 13px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .speaker-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .speaker-avatar.emperor { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .dialogue-main { min-width: 0; flex: 1; }
+  .speaker-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-bottom: 3px;
+  }
+  .speaker-line {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .node-echo {
+    margin: 8px 0 12px;
+    padding: 10px 12px;
+    border-left: 2.5px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  /* 当场因果反馈区（两拍演出） */
+  .outcome-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    animation: riseIn .24s ease-out;
+  }
+  .outcome-chosen {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .outcome-text {
+    font-size: 15px;
+    line-height: 1.88;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+  .delta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .delta-pill {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .delta-up { background: var(--good-soft); color: var(--good); }
+  .delta-down { background: var(--accent-soft); color: var(--bad); }
+  .delta-tag { background: var(--gold-soft); color: var(--gold); }
+  .bridge-line {
+    margin: 8px 0 0;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    line-height: 1.78;
+    color: var(--ink-soft);
+  }
+
+  /* 抉择按钮组 */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .choice-btn {
+    width: 100%;
+    min-height: 48px;
+    text-align: left;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 14px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.65;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform .12s ease, border-color .18s, background-color .18s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--card);
+    transform: translateY(-1px);
+  }
+  .choice-btn:active:not(:disabled) { transform: scale(0.99); }
+  .choice-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    background: var(--bg);
+  }
+  .choice-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .choice-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .hist-tag { color: var(--accent); letter-spacing: 0.08em; }
+  .hist-tag.yanyi { color: var(--muted); }
+  .lock-reason { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    cursor: pointer;
+    padding: 12px 16px;
+    transition: opacity .18s, transform .12s;
+  }
+  .primary-btn:hover { opacity: 0.92; }
+  .primary-btn:active { transform: scale(0.99); }
+
+  /* ========== 人物志抽屉弹窗 ========== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 18, 24, 0.55);
+    z-index: 80;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .modal-backdrop.open { display: flex; }
+  .dossier-sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 82svh;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 16px 20px;
+    box-shadow: var(--shadow);
+    animation: riseIn .22s ease-out;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-title { margin: 0; font-size: 18px; letter-spacing: 0.14em; }
+  .person-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+  }
+  .person-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .person-name { font-size: 15px; font-weight: 700; }
+  .person-status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+  .person-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  /* ========== 屏 3：《史官录》结算长卷 ========== */
+  .scroll-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 18px 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    animation: riseIn .3s ease-out;
+  }
+  .scroll-seal {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 14px;
+    line-height: 1.3;
+    padding: 7px 6px;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.25em;
+    border-radius: 3px;
+    transform: rotate(2deg);
+    box-shadow: 0 2px 8px rgba(166, 58, 46, 0.25);
+  }
+  .scroll-kicker { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.24em; color: var(--muted); }
+  .scroll-title { margin: 0 0 4px -0.35em; font-size: 28px; font-weight: 700; letter-spacing: 0.1em; }
+  .scroll-span { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .scroll-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding-right: 40px;
+  }
+  .scroll-badge {
+    font-size: 12px;
+    padding: 3px 9px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 4px;
+    background: var(--accent-soft);
+  }
+  .scroll-sec {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    padding: 14px 14px 10px;
+    margin-bottom: 12px;
+  }
+  .scroll-sec h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.22em; color: var(--accent); }
+  .scroll-sec p { margin: 0 0 8px; font-size: 15px; line-height: 1.9; color: var(--ink); }
+  .scroll-sec p:last-child { margin-bottom: 0; }
+  .axis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .axis-box {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+  }
+  .axis-label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+  .axis-word { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .scroll-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .secondary-btn {
+    min-height: 48px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    padding: 10px 12px;
+  }
+  .secondary-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .scroll-actions .primary-btn { margin-top: 0; min-height: 48px; font-size: 14px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s, transform .22s;
+    z-index: 100;
+  }
+  .sheet-foot { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .reset-save-btn { width: 100%; min-height: 48px; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 440px) {
+    .hero-name { font-size: 34px; }
+    .node-title { font-size: 20px; }
+    .hud-meters { gap: 6px; }
+    .hud-scene { display: none; }
+  }
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="back-link" href="/">← 返回主站</a>
-  <span class="brand">史海浮沉</span>
-  <button id="theme-toggle" class="theme-btn" type="button" aria-label="切换为墨夜深色">墨夜</button>
-</header>
-<main id="app" class="app" aria-live="polite"></main>
-<footer class="page-foot">Still Becoming · 个人数字空间</footer>
-<script src="data.js"></script>
-<script src="app.js"></script>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="back-home" href="/">← 主站</a>
+      <span class="brand-mark" aria-hidden="true">史</span>
+      <span class="brand-title">史海浮沉</span>
+    </div>
+    <div class="top-actions">
+      <button id="eye-btn" class="chip-btn" type="button" title="显示或隐藏史实标注">史眼：关</button>
+      <button id="sound-btn" class="chip-btn" type="button">音效：关</button>
+      <button id="theme-btn" class="chip-btn" type="button">墨夜</button>
+      <button id="restart-btn" class="chip-btn" type="button" style="display:none;">重开</button>
+    </div>
+  </header>
+
+  <main id="app" class="shell" aria-live="polite"></main>
+
+  <!-- 人物志弹窗 -->
+  <div id="dossier-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="人物志与风闻">
+    <div class="dossier-sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">人物志 · 当下风闻</h3>
+        <button id="close-dossier" class="chip-btn" type="button">合上</button>
+      </div>
+      <div id="dossier-body"></div>
+      <div class="sheet-foot">
+        <button id="reset-save" class="secondary-btn reset-save-btn" type="button">重置存档</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SCENE_LABELS = {
+    desert: '大漠风沙',
+    palace: '未央宫阙',
+    changan: '长安府邸',
+    qilian: '祁连寒雾',
+    camp: '陇西大营',
+    hunting: '甘泉秋猎',
+    sickroom: '长安病榻'
+  };
+
+  /* ==================== 13 段完整生命进程（7 主线 + 5 间隙日常） ==================== */
+  /* 注：coreNodeId 存在者为 v0.3.1 七大主线节点，严格参与《史官录》正史对照与结局；
+     daily 为沉浸日常休整回合，仅作岁数推进与人物对话演出，数值全为 0，不改判定与平衡，不污染正史对照统计。 */
+  var CHAPTERS = [
+    {
+      stepId: 'n1', isCore: true, coreNodeId: 1,
+      age: '17岁', era: '前123年 · 元朔六年夏', scene: 'desert',
+      title: '出塞初战',
+      atmosphere: '朔风卷着碎沙拍在铁甲上，战马不安地刨着蹄子。远处地平线浮起一道灰黄烟尘。',
+      body: '你十七岁，第一次随舅舅卫青出塞。陛下给了你八百轻骑，准你相机行事。前方烟尘渐近，看不清敌军虚实，大军尚在数十里外。',
+      dialogue: { speaker: '副校尉', avatar: '校', line: '“剽姚校尉，大将军中军还在后头，这股匈奴不知多少人马——咱们是等，还是抢先咬上去？”' },
+      options: [
+        {
+          key: 'A', text: '“不等大军，率八百轻骑直扑敌阵。”',
+          historyLabel: '【史载行为】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, lone: 1 }, relations: { weiqing: -1, wudi: 1 }, morale: 0,
+          tags: ['TAG_YOUNG_EDGE', 'TAG_CHAMPION'],
+          instant: '你一夹马腹，八百轻骑如利刃撕开匈奴营帐，斩首捕虏过当，连单于祖父籍若侯产都死在你阵前。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“你才十七岁，敢孤军深入数百里……胜了自然封侯，若折在塞外，我如何向你母亲交代？”' },
+          record: '年十七，轻骑独出，斩获过当，封冠军侯。史臣谨记之。',
+          recordAppendIf: { relation: 'weiqing', lte: -1, text: '舅忧其轻进，不能止。' }
+        },
+        {
+          key: 'B', text: '“紧随大军，守住侧翼策应。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, lone: -1 }, relations: { weiqing: 1 }, morale: 0,
+          tags: ['TAG_STEADY_START'],
+          instant: '你勒住缰绳，稳稳护住大军侧翼，阵脚丝毫不乱。此战虽无惊天奇功，却保住了全营完好。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“好孩子，知进退比贪奇功更难。长安路还长，不必急于一时。”' },
+          record: '年十七，从大将军出塞，谨守侧翼。史官查无奇功，亦无大过。'
+        },
+        {
+          key: 'C', text: '“先遣二十骑探明虚实，再定进退。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1 }, relations: {}, morale: 0,
+          tags: ['TAG_SCOUT_FIRST'],
+          instant: '候骑疾驰回报，你按敌情稳妥截击，小有所获。匈奴主力见势已遁，没能捞到大鱼。',
+          reaction: { speaker: '副校尉', avatar: '校', line: '“稳是稳了，只是这般打法，陛下怕是记不住咱们这八百人。”' },
+          record: '年十七，先遣候骑而后动，虽无失着，所获不及奇兵。'
+        }
+      ],
+      transition: {
+        ifTag: 'TAG_CHAMPION',
+        withTag: '凯旋入关，天子封你冠军侯，名震长安。转眼已是初冬。',
+        withoutTag: '班师回朝，你虽未在首战封侯，仍凭外戚资历与沉稳留居近侍。转眼已是初冬。'
+      }
+    },
+    {
+      stepId: 'd1', isCore: false,
+      age: '18岁', era: '前122年 · 元狩元年冬', scene: 'changan',
+      title: '初雪长安 · 休整',
+      atmosphere: '长安落了入冬第一场雪，未央宫的檐角积着薄白，长街酒肆里都在议论北边战事。',
+      body: '塞外封冻，暂无大仗。难得有整个冬天留在长安，你打算如何度过这段空闲？',
+      dialogue: { speaker: '府中门客', avatar: '客', line: '“今日雪好，大将军府备了热酒，宫里也传来话问候，校场那边新到了几匹西域良驹。”' },
+      options: [
+        {
+          key: 'A', text: '提一坛热酒，去大将军府陪舅舅坐坐。',
+          sub: '走动亲情 · 听卫青讲朝堂旧事',
+          relations: { weiqing: 0 }, morale: 0,
+          instant: '雪夜炉火暖融，卫青替你斟满酒，话不多，只细细问你骑射旧伤可还作痛。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“外头夸你的人越多，你越要记得，在长安走路比在漠北骑马难。”' },
+          bridge: '冬去春来，长安城里的风向渐渐热了起来。'
+        },
+        {
+          key: 'B', text: '入未央宫伴驾，在上林苑陪陛下校射。',
+          sub: '亲近天子 · 试探圣心',
+          relations: { wudi: 0 }, morale: 0,
+          instant: '你连发三箭俱中靶心，箭羽犹颤。汉武帝抚掌大笑，亲自解下腰间玉带相赐。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“朕观朝中诸将，唯你眉宇间还有一股少年虎气。”' },
+          bridge: '开春不久，内侍便来传旨召你入殿。'
+        },
+        {
+          key: 'C', text: '冒雪去校场，与麾下轻骑同吃干粮演阵。',
+          sub: '凝聚军心 · 磨砺士卒',
+          relations: {}, morale: 0,
+          instant: '大雪纷飞，你与士卒同驰十里，收队后蹲在火堆旁分食炙肉。老卒们看你的眼神热络了不少。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“都说贵公子娇气，咱这位年轻主将倒真不怕塞外风雪。”' },
+          bridge: '转眼开春，宫中忽然传召。'
+        }
+      ]
+    },
+    {
+      stepId: 'n2', isCore: true, coreNodeId: 2,
+      age: '19岁', era: '前121年 · 元狩二年春', scene: 'palace',
+      title: '陛下教兵法',
+      atmosphere: '未央宫偏殿铜炉轻烟袅袅，案上摊着几卷竹简《孙子》《吴子》，墨香沉静。',
+      body: '陛下召你入宫，说要亲自教你孙、吴兵法。殿中近臣垂首而立，连呼吸都放轻了，都在等你的回话。',
+      dialogue: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“你虽善骑战，终究年少。朕今日有暇，把孙、吴兵法讲与你听，如何？”' },
+      options: [
+        {
+          key: 'A', text: '“臣顾方略何如耳，不至学古兵法。”',
+          historyLabel: '【史载行为】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, lone: 1 }, relations: { wudi: 1 }, morale: 0,
+          tags: ['TAG_NO_OLD_BOOKS'],
+          instant: '满殿一时寂然，近臣额角见汗。你却直视御案，神色无半分怯意。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“好一个‘顾方略何如耳’！不泥古书，方能破匈奴奇阵。”' },
+          record: '上欲教之孙吴兵法，对曰：顾方略何如耳，不至学古兵法。史官录其言，未录上之色。'
+        },
+        {
+          key: 'B', text: '“臣年少浅陋，愿恭谨受教于陛下。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, lone: -1 }, relations: { wudi: 1 }, morale: 0,
+          tags: ['TAG_HUMBLE_STUDY'],
+          instant: '你敛衣跪坐，听陛下细讲奇正虚实。殿中气氛温和，只是少年身上那股桀骜淡了几分。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“谦逊好学固然可嘉，只是上了战场，切莫被书卷绑住手脚。”' },
+          record: '上授以兵法，从之甚谨。史官曰：少年知所敬，然锋芒略敛。'
+        },
+        {
+          key: 'C', text: '“臣愿受教，唯兵法须在临阵时验证。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: {}, relations: {}, morale: 0,
+          tags: ['TAG_TEST_IN_BATTLE'],
+          instant: '你不卑不亢，既接了天子美意，又守住自己主见。殿中诸臣暗暗交换了一个眼神。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“嗯，临阵验证……那便看你这一回出陇西，能验出几分真章。”' },
+          record: '对曰兵法在临阵，上颔之。史官不知天子意在嘉许，抑或观望。'
+        }
+      ],
+      transition: {
+        ifTag: 'TAG_CHAMPION',
+        withTag: '是年春，你拜骠骑将军，出陇西转战六日，斩获休屠王祭天金人；入夏，再奉命与合骑侯公孙敖分道出北地。',
+        withoutTag: '是年春，陛下仍擢你为骠骑将军；入夏，命你与合骑侯公孙敖分道出北地。'
+      }
+    },
+    {
+      stepId: 'd2', isCore: false,
+      age: '20岁', era: '前121年 · 元狩二年夏初', scene: 'camp',
+      title: '北地出征前夜',
+      atmosphere: '篝火在营盘里噼啪作响，铁甲与马鞍的气味混在夜风里，明日寅时就要拔营。',
+      body: '这是你首次以骠骑将军身份统领大军远征河西。公孙敖走东路，你走西路，约好在塞外会师。入睡前，营中还有一事待决。',
+      dialogue: { speaker: '军司马', avatar: '司', line: '“将军，随军粮草沉重，若全带齐了行军必慢；可若减粮轻进，万一前头接不上补给……”' },
+      options: [
+        {
+          key: 'A', text: '“减辎重，取食于敌！轻骑贵在疾如雷霆。”',
+          sub: '险中求胜 · 强化突袭风格',
+          relations: { wudi: 0 }, morale: 0,
+          instant: '全军卸下多余辎重，轻装简从。马蹄裹布，人人只带十日干粮，士气如拉满的弓弦。',
+          reaction: { speaker: '军司马', avatar: '司', line: '“将军真敢赌啊……末将这就去整点马匹。”' },
+          bridge: '翌日拂晓，大军出北地，直扑茫茫戈壁。'
+        },
+        {
+          key: 'B', text: '“多备三日干粮与伤药，宁可慢半日，不可断士卒口粮。”',
+          sub: '体恤士卒 · 军心更稳',
+          relations: {}, morale: 0,
+          instant: '军医与辎重官连夜补足干粮草药。消息传开，新募的年轻士卒心里踏实了许多。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“出塞最怕饿肚子，将军还想着给大伙多带口粮，这仗值当打。”' },
+          bridge: '翌日拂晓，大军浩荡出塞，向祁连山方向挺进。'
+        }
+      ]
+    },
+    {
+      stepId: 'n3', isCore: true, coreNodeId: 3,
+      age: '20岁', era: '前121年 · 元狩二年夏', scene: 'qilian',
+      title: '祁连山，友军失期',
+      atmosphere: '祁连雪峰在云雾后若隐若现，塞外风冷得刮骨。斥候一匹接一匹跑回来，却始终不见公孙敖的旗号。',
+      body: '夏日分道进军，原定与合骑侯公孙敖会师，他那一路却在塞外迷失方向，迟迟未至。你部已深入敌境，军粮渐减，前方敌情不明。',
+      dialogue: { speaker: '军司马', avatar: '司', line: '“合骑侯迟了三日还没影子！将军，咱们孤军悬在敌境，粮快见底了，进还是等？”' },
+      options: [
+        {
+          key: 'A', text: '“不等了，孤军继续深入祁连山。”',
+          historyLabel: '【史载行为】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, lone: 1 }, relations: { wudi: 1 }, morale: 0,
+          tags: ['TAG_SOLO_QILIAN'],
+          instant: '你挥鞭直指祁连腹地，涉钧耆、济居延，斩首三万余级，擒匈奴五王母与王子。河西震动。',
+          reaction: { speaker: '军司马', avatar: '司', line: '“合骑侯这回坐失期之罪怕是难逃，可将军这一仗，真是打出了大汉军威！”' },
+          record: '夏，与合骑侯期会，侯失期，{称谓}不待，孤军深入祁连，斩获甚众。功归于独进，亦有人坐失期论罪。'
+        },
+        {
+          key: 'B', text: '“原地扎营等候友军，会师后再进。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, lone: -1 }, relations: { wudi: -1 }, morale: 1,
+          tags: ['TAG_WAIT_ALLY'],
+          instant: '士卒得以喘息，无一人白白折损；可等了七日，公孙敖终究迷路而返，匈奴主力早已远遁。',
+          reaction: { speaker: '近侍', avatar: '侍', line: '“长安八百里加急敕书到了……陛下问，十万钱粮出塞，何以寸功未建？”' },
+          record: '夏，驻军待合骑侯，侯终不至，战机亦失。持重而无功，本不足书，史官姑存之。'
+        },
+        {
+          key: 'C', text: '“分遣一支侧翼搜寻友军，主力缓步推进。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { lone: -1 }, relations: {}, morale: 1,
+          tags: ['TAG_SPLIT_SEARCH'],
+          instant: '派出的游骑在戈壁边缘接回了迷途散兵，军容齐整。只是兵力分散，终究没能彻底围歼匈奴王庭。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“不丢下友军自己抢功，这位骠骑将军有情有义。”' },
+          record: '分兵寻友，主力缓进，军容虽整，所获不及全力突进者。'
+        }
+      ],
+      transition: { fixed: '入秋，河西匈奴内乱，浑邪王斩休屠王，遣使请降。' }
+    },
+    {
+      stepId: 'n4', isCore: true, coreNodeId: 4,
+      age: '20岁', era: '前121年 · 元狩二年秋', scene: 'qilian',
+      title: '浑邪王来降',
+      atmosphere: '秋风卷过黄河渡口，对岸数万匈奴骑兵与毡车连绵十里，忽然人喊马嘶，尘土大起。',
+      body: '浑邪王率数万部众来降，陛下命你前往受降。隔水相望，对岸降众见汉军威仪，忽然骚动，已有人拨马欲逃。局面只在一瞬之间。',
+      dialogue: { speaker: '传令兵', avatar: '令', line: '“将军！对岸乱了！有好几部小王拨转马头要往大漠里逃，再不动手全要散了！”' },
+      options: [
+        {
+          key: 'A', text: '“率轻骑直入其阵，当场斩杀欲逃者。”',
+          historyLabel: '【史载行为】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, feeling: -1 }, relations: { wudi: 1 }, morale: 0,
+          tags: ['TAG_BLOOD_SURRENDER'],
+          instant: '你纵马渡水直冲乱阵，长刀落下，欲逃者伏诛数千，余众震慑跪地。河西四万降众就此归汉。',
+          reaction: { speaker: '浑邪王', avatar: '浑', line: '“汉家少年将军……竟狠辣决断如雷霆，吾等不敢复有二心。”' },
+          record: '受降之际，降众骚动欲亡，{称谓}驰入其阵，诛欲逃者数千，余众乃定。史官记其功，亦记其杀。'
+        },
+        {
+          key: 'B', text: '“隔水高声安抚，静候浑邪王自行约束。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, feeling: 1 }, relations: { wudi: -1 }, morale: -1,
+          tags: ['TAG_FLED_SURRENDER'],
+          instant: '喊声很快被秋风吹散，惊恐的部众四散溃逃。汉军追抚数日，人困马乏，仍走脱大半。',
+          reaction: { speaker: '副校尉', avatar: '校', line: '“仁心虽好，可降卒跑了这么多，回去如何向陛下复命……”' },
+          record: '欲缓言抚之，降众溃亡者甚众，汉军追抚疲惫。史官注：仁心可见，事则未成。'
+        },
+        {
+          key: 'C', text: '“只带数骑直入浑邪王大帐，当面定盟稳局。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: 1, feeling: 1 }, relations: { wudi: 1 }, morale: 1,
+          tags: ['TAG_SOLO_PACT'],
+          instant: '你解甲携剑，只带数骑径直渡河闯入王帐。浑邪王见你孤身无惧，大为折服，亲自出帐弹压，骚动竟不战而平。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“真乃天人胆色！不流一滴血就定住四万降众！”' },
+          record: '单骑入王帐，与浑邪王当面定盟，降众遂安。此条史书无载，列为假设之笔。'
+        }
+      ],
+      transition: { fixed: '河西既定，长安大喜。次年冬，天子欲为你大治府第。' }
+    },
+    {
+      stepId: 'd3', isCore: false,
+      age: '21岁', era: '前120年 · 元狩三年冬', scene: 'palace',
+      title: '天子赐第 · 休整',
+      atmosphere: '未央宫廊下灯火通明，工匠捧着崭新的府第图样候在阶前，朱门飞檐，气派非凡。',
+      body: '陛下念你连破河西，命少府为你营建一座华美府第，今日特召你亲自去看看合不合心意。',
+      dialogue: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“你年纪渐长，功勋日盛，也该在长安有一座体面的宅第。去看看图样，哪里不妥朕命人改。”' },
+      options: [
+        {
+          key: 'A', text: '“匈奴未灭，无以家为也！”',
+          sub: '少年壮语 · 史载名句',
+          relations: { wudi: 0 }, morale: 0,
+          instant: '你连图样都没看一眼，拱手朗声作答。殿中诸臣动容，这句话很快传遍了整座长安城。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“好！好一个匈奴未灭、无以家为！朕愈发爱重你了。”' },
+          bridge: '次年夏，汉军倾国十万骑，兵分两路北伐漠北。'
+        },
+        {
+          key: 'B', text: '“臣谢陛下隆恩，唯请将修宅钱帛折作边军冬衣。”',
+          sub: '让利于军 · 赢取底层人心',
+          relations: {}, morale: 0,
+          instant: '天子略一沉吟，准了你的奏请。那年冬天，北边戍卒都领到了厚实的棉袍。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“将军连陛下赐的大宅子都不要，换成了咱们的棉衣！”' },
+          bridge: '次年夏，大军北伐漠北，士气高昂。'
+        },
+        {
+          key: 'C', text: '“臣拜谢圣恩，日后愿邀舅舅与旧部同饮新宅。”',
+          sub: '顺承圣意 · 兼顾卫氏情分',
+          relations: { weiqing: 0 }, morale: 0,
+          instant: '你温言谢恩，既未拂天子好意，也把舅舅放在前头。卫青听闻后，微微颔首。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“懂得接住圣恩，又不忘本分，难得。”' },
+          bridge: '次年夏，汉军倾国北伐漠北。'
+        }
+      ]
+    },
+    {
+      stepId: 'n5', isCore: true, coreNodeId: 5,
+      age: '21岁', era: '前119年 · 元狩四年夏', scene: 'desert',
+      title: '漠北，狼居胥与余粮',
+      sceneTag: '场景演绎 · 史载习性',
+      atmosphere: '狼居胥山的祭坛余烟未散，万里大漠被残阳染成暗红。归途车轮碾过枯草，飘来一股炙肉浓香。',
+      body: '漠北大捷，封狼居胥，天下震动。\n凯旋的军阵中，太官辎重车仍随军而行。车上吃不完的粱肉被弃置道旁，不远处却有负伤疲惫的士卒捧着干粮发愣。',
+      dialogue: { speaker: '辎重小吏', avatar: '吏', line: '“禀将军，天子太官备的酒肉实在太多，天热怕坏，按旧例便倒在路旁了……”' },
+      options: [
+        {
+          key: 'A', text: '“传令下去，把太官车上余下的酒肉分给士卒。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { feeling: 1, lone: -1 }, relations: {}, morale: 1,
+          tags: ['TAG_SHARE_FOOD'],
+          instant: '你勒马驻足，命人将温热的酒肉尽数分给伤卒。干裂的嘴唇沾到肉汤，疲惫的军阵里升起一阵压低的欢呼。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“封狼居胥的功劳是大，可这一碗热肉，弟兄们能记一辈子。”' },
+          record: '归途见士有饥者，{称谓}命分太官余食予军中。此条史书无载，列为假设之笔。'
+        },
+        {
+          key: 'B', text: '“不必过问，车中余弃粱肉听其自然。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: true,
+          axes: { feeling: -1, lone: 1 }, relations: {}, morale: -1,
+          tags: ['TAG_IGNORE_HUNGER'],
+          instant: '你策马径过，连目光都未曾停留。弃置的粱肉滚进沙土里，几个负伤的老卒默默低下头，把冷硬的干粮塞回怀中。',
+          reaction: { speaker: '军中老卒', avatar: '卒', line: '“贵人自有贵人的命，咱们这些卖命的，吃口干粮就不错了……”' },
+          record: '既还，太官重车余弃粱肉，而士有饥者；其在塞外，犹令穿域蹋鞠。史官之笔，至此一顿。'
+        },
+        {
+          key: 'C', text: '“自己不动那些酒肉，也不过问车中处置。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { lone: 1 }, relations: {}, morale: 0,
+          tags: ['TAG_SILENT_FOOD'],
+          instant: '你既未动太官之膳，也不发一语。冷峻的背影在夕阳下拉得很长，无人猜得透你心里究竟怎么想。',
+          reaction: { speaker: '副校尉', avatar: '校', line: '“将军不食不问，倒让人越来越摸不准他的性子了。”' },
+          record: '于余食之事不食亦不问，士卒莫测其意，史官亦难断其心。'
+        }
+      ],
+      transition: { fixed: '漠北凯旋后，陛下加封你大司马，你的声望彻底盖过舅舅卫青。' }
+    },
+    {
+      stepId: 'n6', isCore: true, coreNodeId: 6,
+      age: '22岁', era: '前119—前118年', scene: 'changan',
+      title: '旧部来投',
+      atmosphere: '长安秋雨细密，大将军府门前落叶无人常扫，你的骠骑府外却车马喧闹、灯笼彻夜不熄。',
+      body: '大将军府渐渐冷清，你的门庭却日益喧闹。许多曾追随卫青的旧部与门客，陆续递上名刺，改投你的门下。卫青府中始终没有传出半句怨言。',
+      echoByTag: {
+        TAG_IGNORE_HUNGER: '只是塞外余弃粱肉之事传回军中，底层老卒私下多有微词，与你府前门庭若市的景象颇不相称。',
+        TAG_SHARE_FOOD: '前番归途分粮之举亦在营中传开，不少底层老卒私下赞你虽年少贵盛，却尚知军中疾苦。'
+      },
+      dialogue: { speaker: '府中长史', avatar: '史', line: '“将军，今日又收了二十余封名刺，多是大将军府上的旧故。收，还是拒？”' },
+      options: [
+        {
+          key: 'A', text: '照单接纳来投旧部，任其门下渐盛、多得官爵。',
+          historyLabel: '【史载结果】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, lone: -1 }, relations: { weiqing: -1, wudi: 1 }, morale: 0,
+          tags: ['TAG_LARGE_RETINUE'],
+          instant: '骠骑府门庭若市，来投者多得迁擢。朝野都看得出，卫氏的权柄已悄然从舅舅手里滑到了你这边。',
+          reaction: { speaker: '府中长史', avatar: '史', line: '“大将军府那边依旧安静，只是听闻舅爷近来极少出门了。”' },
+          record: '大将军故人门下多去事{称谓}，辄得官爵。舅日退，甥日贵，史官直书其事，不加评语。'
+        },
+        {
+          key: 'B', text: '“婉拒大半来投者，请他们仍以大将军府为重。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, feeling: 1 }, relations: { weiqing: 1 }, morale: 0,
+          tags: ['TAG_DEFER_UNCLE'],
+          instant: '你亲自把名刺退还大半，言明不敢夺舅父门下。消息传回大将军府，卫青久久沉默，当晚遣人送来一壶旧酿。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“盛名之下犹知礼让，你比舅舅当年做得好。”' },
+          record: '旧部来投，{称谓}多辞之，言不敢夺舅之门下。史官称其知礼。'
+        },
+        {
+          key: 'C', text: '“不论旧主是谁，只留有真才实学者。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { feeling: -1, lone: 1 }, relations: {}, morale: 0,
+          tags: ['TAG_MERIT_ONLY'],
+          instant: '你闭门不见攀附权贵之徒，只留了几位实干之才。门下清贵精干，长安贵游却私下说你过于孤冷。',
+          reaction: { speaker: '府中长史', avatar: '史', line: '“得罪了不少长安豪右，但留下来的，确实个个能办事。”' },
+          record: '取士不问旧主门第，门下不众而皆能。史官注：长安贵游多有不悦。'
+        }
+      ],
+      transition: { fixed: '入春不久，长安暗流涌动，一桩旧怨正朝卫家逼近。' }
+    },
+    {
+      stepId: 'd4', isCore: false,
+      age: '22岁', era: '前118年 · 元狩五年春', scene: 'changan',
+      title: '卫府长廊 · 暗流',
+      atmosphere: '暮春海棠落了一地。朝中近来风传，老将李广之子李敢怨恨大将军，常在酒后按剑失态。',
+      body: '你在未央宫外偶遇下朝的卫青。他比前两年清瘦了些，鬓角添了霜色，见你走来，停步看了你一会儿。',
+      dialogueByWeiqing: {
+        lteMinus1: { speaker: '卫青', avatar: '卫', line: '“近来你府上忙，我也就不多叨扰了。只是李氏那边的风声，你莫要往心里去，我自有分寸。”' },
+        eq0: { speaker: '卫青', avatar: '卫', line: '“李敢年少性烈，丧父之痛一时难平。若他在外头说了什么难听话，你当没听见便是。”' },
+        gtePlus1: { speaker: '卫青', avatar: '卫', line: '“去病，舅舅不怕别人怨我，只怕你脾气急，替我出头反而招来朝堂非议。答应我，别冲动。”' }
+      },
+      options: [
+        {
+          key: 'A', text: '“舅舅宽心，我记下了。”',
+          sub: '口头安抚 · 维系舅甥情分',
+          relations: { weiqing: 0 }, morale: 0,
+          instant: '卫青轻轻拍了拍你的肩，眼底露出一丝久违的宽慰。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“好，改日来府里吃饭。”' },
+          bridge: '然而没过两月，长安便传出了惊人的消息。'
+        },
+        {
+          key: 'B', text: '“他若真敢动手，我绝不会袖手旁观。”',
+          sub: '锋芒毕露 · 不掩护短之意',
+          relations: {}, morale: 0,
+          instant: '你语气平静，眼神却冷得像塞外冰霜。卫青叹了口气，终究没再劝下去。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“你这性子……还是跟十七岁出塞那年一模一样。”' },
+          bridge: '没过两月，事情果然还是发生了。'
+        }
+      ]
+    },
+    {
+      stepId: 'n7', isCore: true, coreNodeId: 7,
+      age: '22岁', era: '约前118年 · 元狩五年夏', scene: 'hunting',
+      title: '李敢之怒',
+      atmosphere: '甘泉宫外林木苍翠，猎号呜呜作响。马蹄踏碎林间静谧，你的手正搭在雕弓弦上。',
+      body: '李广将军自刎之后，其子李敢始终怨恨卫青。后来，他击伤了你的舅舅。卫青没有声张，你是从别处听来的消息。',
+      echoByWeiqing: {
+        lteMinus1: '你与舅舅近来渐生疏离，他挨了这一击，竟连半句口信也没递到你府上——你还是从门下宾客的议论里才得知此事。',
+        gtePlus1: '舅舅平素最护着你，此次强忍不发，更像是怕你年少气盛，平白卷入李氏旧怨。'
+      },
+      dialogue: { speaker: '亲随', avatar: '随', line: '“将军，前面林子里便是郎中令李敢的马队……大将军挨的那一击，真就这么算了？”' },
+      options: [
+        {
+          key: 'A', text: '“此事岂能善罢！”——从猎甘泉宫时，怨而射杀李敢。',
+          historyLabel: '【史载行为】', matchesHistoricalOutcome: true,
+          axes: { sharp: 1, lone: 1 }, relations: { ligan: -2 },
+          conditionalRelation: { who: 'wudi', ifGte: 0, deltaWhenGte: 0, deltaWhenLt: -1 },
+          morale: -1,
+          tags: ['TAG_KILL_LIGAN'],
+          instant: '弓弦震响，冷箭穿林，李敢坠马气绝。陛下下诏对外宣称“鹿触杀之”，可旧勋将校私下皆心生寒意。',
+          reaction: { speaker: '汉武帝', avatar: '帝', isEmperor: true, line: '“传朕口谕，郎中令李敢于甘泉为鹿所触而死。此事不必再议。”' },
+          record: '敢击伤大将军，{称谓}怨之，于甘泉从猎时射杀敢。上讳言，云鹿触杀之。史官知其事，故存之。'
+        },
+        {
+          key: 'B', text: '“亲往李敢处，代舅舅致意，劝其罢手息怨。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, feeling: 1, lone: -1 }, relations: { ligan: 1, weiqing: 1 }, morale: 1,
+          tags: ['TAG_RECONCILE_LIGAN'],
+          instant: '你卸甲登门，直言李广之死非卫青本意。李敢怔了许久，长叹一声收剑入鞘，两家积怨就此冰释。',
+          reaction: { speaker: '李敢', avatar: '李', line: '“大司马肯卸甲登门说这番话……李某若是再纠缠，倒显得小气了。”' },
+          record: '敢怨大将军，{称谓}亲往解之，两家之怨遂释。此条史书无载，列为假设之笔。'
+        },
+        {
+          key: 'C', text: '“将李敢伤人之事禀明陛下，请天子按法裁断。”',
+          historyLabel: '【演绎】', matchesHistoricalOutcome: false,
+          axes: { sharp: -1, lone: -1 }, relations: { ligan: -1, weiqing: 1 }, morale: 0,
+          tags: ['TAG_REPORT_LIGAN'],
+          instant: '你按朝廷法度上奏，天子下诏薄惩李敢。舅舅松了口气，只是李氏心底的刺终究未能拔去。',
+          reaction: { speaker: '卫青', avatar: '卫', line: '“交由天子按法处置，总好过私下动刀兵。”' },
+          record: '以敢伤大将军闻于上，上命薄惩之，敢虽伏法，心中之怨未消。'
+        }
+      ],
+      transition: { fixed: '秋猎过后，长安渐渐入冬。你却觉得身子比往年沉了许多。' }
+    },
+    {
+      stepId: 'd5', isCore: false,
+      age: '23岁', era: '前118年冬 · 元狩五年岁末', scene: 'sickroom',
+      title: '冬夜旧疾 · 前兆',
+      atmosphere: '炭盆烧得通红，窗外北风呼啸。你提笔批阅边报，胸口却一阵发闷，指尖微微发凉。',
+      body: '连年奔袭塞外、饮冰卧雪，你的身子终于开始发出警示。军医诊了许久，眉头紧锁，劝你今年务必歇一歇。',
+      dialogue: { speaker: '军医', avatar: '医', line: '“将军脉象沉杂，似是连年风寒与劳损积在一处……若再强撑着备战，只怕明年开春便压不住了。”' },
+      options: [
+        {
+          key: 'A', text: '“一点小恙，莫要声张，免得误了北伐军心。”',
+          sub: '强撑病体 · 不露弱态',
+          relations: {}, morale: 0,
+          instant: '你挥手屏退军医，喝完苦药，照旧披衣去看了看舆图。只是那一夜，咳声断断续续响到天明。',
+          reaction: { speaker: '亲随', avatar: '随', line: '“将军……这药比前几日更苦了，您多少歇两日吧。”' },
+          bridge: '转眼到了元狩六年。'
+        },
+        {
+          key: 'B', text: '“照实记下病案，也托人给舅舅带个平安信。”',
+          sub: '留一分余地 · 惦念亲族',
+          relations: { weiqing: 0 }, morale: 0,
+          instant: '你难得静下心，让亲随把这几年积下的旧伤一一记清。窗外雪落无声，仿佛也在替你数着剩下的时日。',
+          reaction: { speaker: '军医', avatar: '医', line: '“将军肯正视病体，已是万幸……待开春我再为您换一方温补之药。”' },
+          bridge: '转眼到了元狩六年。'
+        }
+      ]
+    }
+  ];
+
+  var FINALE = {
+    age: '23岁', title: '病', era: '前117年 · 元狩六年 · 约23岁（一作24岁）', scene: 'sickroom',
+    atmosphere: '药香弥漫在昏暗的寝殿里，窗纱透进微弱的秋光。远处仿佛还能听见校场的鼓角声。',
+    body: '你病了。军医来过几次，只说脉象沉杂，说不清究竟是什么病。长安仍传闻陛下有意再图漠北，等着你披甲出征。',
+    dialogue: { speaker: '亲随', avatar: '随', line: '“将军，宫里又派人来问安了，话里话外都在问您几时能起身上马……”' },
+    echoes: [
+      { when: 'fallenAndMoraleGte1', text: '此前战事屡失圣心，府外门庭早已冷落；营中虽尚有旧卒私下为你祈福，面对圣意，却终无人敢入宫为你请医转圜。' },
+      { when: 'fallenAndMoraleLte0', text: '此前战事屡失圣心，府外门庭早已冷落，病榻之外，竟无一人愿入宫为你请医转圜。' },
+      { when: 'moraleGte1', text: '营中旧卒听闻你卧病，私下在营外为你祈福，有将校愿代你上书请假调养。' },
+      { when: 'moraleLteMinus1AndWudiGte1', text: '营中并无多少人替你牵挂，好在榻前太医仍是陛下亲自遣来的。' }
+    ],
+    fallenExit: '“沉默卧榻，无人敢替你叩宫门。”',
+    optionA: { key: 'A', text: '“隐忍不言，仍待随驾出征。”', historyLabel: '【史载结果】', ending: 'orthodox' },
+    optionB: {
+      key: 'B', text: '“向陛下请辞兵权，退养病体。”', historyLabel: '【演绎】', ending: 'rewrite',
+      lockedHint: '圣眷未深或朝野乏人转圜，此时请辞恐招猜忌。'
+    }
+  };
+
+  var TAG_DICTIONARY = {
+    TAG_KILL_LIGAN: { name: '射杀李敢', node: 7, weight: 10, comment: '甘泉一箭，既护舅父，亦寒旧勋之心。' },
+    TAG_IGNORE_HUNGER: { name: '不恤士卒', node: 5, weight: 9, comment: '塞外余弃粱肉而士有饥者，功虽盖世，仁则有亏。' },
+    TAG_FLED_SURRENDER: { name: '降众逃散', node: 4, weight: 8, comment: '浑邪受降之际缓言失机，仁心虽在，大局已误。' },
+    TAG_SHARE_FOOD: { name: '同甘', node: 5, weight: 8, comment: '归途分食予卒，虽非史书旧笔，读之犹觉温厚。' },
+    TAG_RECONCILE_LIGAN: { name: '化怨', node: 7, weight: 8, comment: '亲赴李敢处解怨，化干戈于无形，较之快意恩仇更难。' },
+    TAG_WAIT_ALLY: { name: '等候友军', node: 3, weight: 7, comment: '祁连山前驻军待友，守礼有余，失机可惜。' },
+    TAG_BLOOD_SURRENDER: { name: '受降之血', node: 4, weight: 7, comment: '受降斩逃者数千，断决如雷，亦留血名。' },
+    TAG_SOLO_PACT: { name: '单骑定盟', node: 4, weight: 6, comment: '单骑入王帐定盟，胆气过人，亦近奇笔。' },
+    TAG_LARGE_RETINUE: { name: '门下众', node: 6, weight: 6, comment: '卫氏旧部半入其门，盛极之际，已伏消长之势。' },
+    TAG_DEFER_UNCLE: { name: '让贤念旧', node: 6, weight: 6, comment: '辞却旧部来投，盛年知止，不夺舅氏之望。' },
+    TAG_YOUNG_EDGE: { name: '少年锋芒', node: 1, weight: 5, comment: '年十七即敢孤军突进，天授锐气，非人力可学。' },
+    TAG_SOLO_QILIAN: { name: '孤军深入', node: 3, weight: 5, comment: '友军失期而不顾，独驱祁连，唯锐进二字足以名之。' },
+    TAG_NO_OLD_BOOKS: { name: '不拘古法', node: 2, weight: 4, comment: '殿上辞孙吴古法，少年意气，一览无余。' },
+    TAG_MERIT_ONLY: { name: '唯才是举', node: 6, weight: 4, comment: '择士不问旧主门第，虽孤傲，却少门户之见。' },
+    TAG_REPORT_LIGAN: { name: '交由圣裁', node: 7, weight: 4, comment: '借天子法度折冲旧怨，守礼而未尽消恨。' },
+    TAG_CHAMPION: { name: '冠军侯', node: 1, weight: null, comment: null },
+    TAG_STEADY_START: { name: '初战持重', node: 1, weight: null, comment: null },
+    TAG_SCOUT_FIRST: { name: '先探后击', node: 1, weight: null, comment: null },
+    TAG_HUMBLE_STUDY: { name: '恭谨受教', node: 2, weight: null, comment: null },
+    TAG_TEST_IN_BATTLE: { name: '临阵验法', node: 2, weight: null, comment: null },
+    TAG_SPLIT_SEARCH: { name: '分兵寻友', node: 3, weight: null, comment: null },
+    TAG_SILENT_FOOD: { name: '不言不问', node: 5, weight: null, comment: null }
+  };
+
+  var CHRONICLE = {
+    comparisonAllTrue: '【正史对照】七事走向皆与史载大略相合。须说明：其中节点五为据史载现象所作的抉择演绎，并非史载霍去病当时的具体行为。',
+    comparisonSomeFalse: '【正史对照】此生与史载走向相异者共 {N} 处（节点{列表}），皆作假设之笔存录。',
+    relations: {
+      weiqing: { gte1: '舅甥相安，大将军终无后顾之忧。', eq0: '舅甥虽无大隙，亦难言亲密。', lteMinus1: '舅忧之，终不能止。' },
+      wudi: { gte1: '上深倚之，宠信一时无两。', eq0: '上观其进退，宠信未笃。', lteMinus1: '上渐失所望，圣眷日薄。' },
+      morale: { gte1: '士卒感其恩，愿为之死。', eq0: '军中奉令唯谨，无大怨，亦无深恩。', lteMinus1: '军中怨之者众，特慑其威而不敢言。' },
+      liganByTag: {
+        TAG_RECONCILE_LIGAN: '李氏旧怨，卒由一言而释。',
+        TAG_REPORT_LIGAN: '敢虽受天子薄惩，终未释怀。',
+        TAG_KILL_LIGAN: '敢死于甘泉射猎，上讳言鹿触。'
+      }
+    },
+    axes: {
+      sharp: { gte2: '好疾驰独进，不顾后阵。', lteMinus2: '持重慎行，不轻涉险。', mid: '进退之间各有取舍，史官一时难断。' },
+      feeling: { gte2: '重袍泽与私情，不忍以冷铁论人。', lteMinus2: '重功轻情，凡事唯以成败论之。', mid: '情与功皆有所顾，难偏一端。' },
+      lone: { gte2: '不屑与人谋，独往独来。', lteMinus2: '善结众人，凡事留有余地。', mid: '时而独行，时而合众，性情莫测。' }
+    },
+    verdict: {
+      fallback: '一生行事皆有迹可循，毁誉留待后世。',
+      first: {
+        orthodox: '元狩六年，{称谓}卒，年约二十三（一作二十四）。史册未载死因，史官亦不敢妄揣。',
+        rewrite: '元狩六年，{称谓}辞兵归养，得保余年。自此以下，皆为假设之笔，不入正史。',
+        fallenMoraleGte1: '{称谓}卧病，圣意既疏，朝堂之上竟无人敢入宫进言。史官掩卷，只记一字：卒。',
+        fallenMoraleLte0: '{称谓}卧病，无人为之请医，无人为之进言。史官翻遍简牍，竟寻不到一个愿替{称谓}开口之人，遂只记一字：卒。'
+      },
+      last: {
+        orthodoxCold: '功名如流星划夜，耀眼之极，亦冷冽之极。',
+        orthodoxWarm: '少年早逝，未尽其才，史官掩卷而叹。',
+        rewriteMoraleLteMinus1: '功成身退，然军中怨之者不少。',
+        rewriteWeiqingLteMinus1: '虽得善终，然长安旧宅中，舅甥终未复初。',
+        rewriteElse: '虽违史册之命，终究无愧平生；唯盛名之下，余生亦难尽安。',
+        fallenMoraleGte1: '军中尚有人念其旧恩，然圣意既决，终无人敢叩宫门。',
+        fallenMoraleLte0: '生前既失圣心，又无死士相护，史笔至此，无可再书。'
+      }
+    }
+  };
+
+  /* ==================== 轻音效 ==================== */
+  var audioCtx = null;
+  var soundOn = false; // 默认静音，玩家手动开启
+  function playTone(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.12));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (dur || 0.12));
+    } catch (e) {}
+  }
+
+  /* ==================== 状态与存档 ==================== */
+  var SAVE_KEY = 'history-game-save'; // 与现行版同键，老存档可迁移
+  var SCHEMA_VERSION = 2;
+  var state = null;
+  var showHistoryEye = false;
+  var dossierUnread = false;
+
+  function clamp(v) { return Math.max(-2, Math.min(2, v)); }
+
+  function shuffleKeys(len) {
+    var arr = ['A', 'B', 'C'].slice(0, len);
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function createGame() {
+    var orders = {};
+    CHAPTERS.forEach(function (c) { orders[c.stepId] = shuffleKeys(c.options.length); });
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      stage: 'intro', // intro | play | finale | chronicle
+      chapterIndex: 0,
+      awaitingNext: false,
+      lastOutcome: null,
+      axes: { sharp: 0, feeling: 0, lone: 0 },
+      relations: { weiqing: 0, wudi: 0, ligan: 0 },
+      morale: 0,
+      tags: [],
+      choices: [], // 仅记录七大核心主线节点，确保 v0.3.1 统计 100% 精确
+      historyLog: [],
+      orders: orders,
+      ending: null,
+      clearedOnce: false,
+      theme: 'paper'
+    };
+  }
+
+  function saveState() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed.schemaVersion === SCHEMA_VERSION) {
+        if (!parsed.orders || typeof parsed.chapterIndex !== 'number') return null;
+        return parsed;
+      }
+      if (parsed.schemaVersion === 1) {
+        // v1（四文件版）进度结构无法映射：保留首局通关标记与主题，其余重置到 intro
+        var migrated = createGame();
+        migrated.clearedOnce = !!parsed.clearedOnce;
+        migrated.theme = parsed.theme === 'ink' ? 'ink' : 'paper';
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(migrated)); } catch (e) {}
+        return migrated;
+      }
+      return null;
+    } catch (e) { return null; }
+  }
+  function resetSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    state = createGame();
+    try { if (localStorage.getItem('theme') === 'dark') state.theme = 'ink'; } catch (e) {}
+    dossierUnread = false;
+    saveState();
+  }
+
+  function hasTag(tag) { return state.tags.indexOf(tag) !== -1; }
+  function titleWord() { return hasTag('TAG_CHAMPION') ? '君侯' : '将军'; }
+  function fillTitle(text) { return text.split('{称谓}').join(titleWord()); }
+
+  function currentRank() {
+    if (state.chapterIndex === 0 && !state.awaitingNext) return '剽姚校尉';
+    if (state.chapterIndex >= 8) return hasTag('TAG_CHAMPION') ? '大司马 · 冠军侯' : '大司马 · 骠骑将军';
+    if (state.chapterIndex >= 3) return hasTag('TAG_CHAMPION') ? '骠骑将军 · 冠军侯' : '骠骑将军';
+    return hasTag('TAG_CHAMPION') ? '冠军侯' : '近侍校尉';
+  }
+
+  function meterWord(v, kind) {
+    var map = {
+      wudi: ['冷落', '微疏', '观望', '颇重', '盛极'],
+      weiqing: ['疏离', '微隙', '平常', '亲厚', '相倚'],
+      morale: ['暗怨', '微词', '奉令', '敬服', '死士']
+    };
+    return map[kind][v + 2];
+  }
+
+  function isFallen() {
+    return (state.relations.wudi <= -1 && state.morale <= 0) || state.relations.wudi <= -2;
+  }
+  function rewriteUnlocked() {
+    return state.relations.wudi >= 1 &&
+      (state.morale >= 1 || hasTag('TAG_LARGE_RETINUE') || state.relations.weiqing >= 1);
+  }
+
+  function coreOptionOf(nodeId, key) {
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      if (CHAPTERS[i].coreNodeId === nodeId) {
+        for (var j = 0; j < CHAPTERS[i].options.length; j++) {
+          if (CHAPTERS[i].options[j].key === key) return CHAPTERS[i].options[j];
+        }
+      }
+    }
+    return null;
+  }
+
+  function pickOption(opt) {
+    var ch = CHAPTERS[state.chapterIndex];
+    var deltas = [];
+
+    if (ch.isCore) {
+      Object.keys(opt.axes || {}).forEach(function (k) { state.axes[k] += opt.axes[k]; });
+    }
+
+    var beforeWudi = state.relations.wudi;
+    var beforeWeiqing = state.relations.weiqing;
+    var beforeMorale = state.morale;
+
+    Object.keys(opt.relations || {}).forEach(function (k) {
+      state.relations[k] = clamp(state.relations[k] + opt.relations[k]);
+    });
+    if (opt.conditionalRelation) {
+      var c = opt.conditionalRelation;
+      var d = state.relations[c.who] >= c.ifGte ? c.deltaWhenGte : c.deltaWhenLt;
+      state.relations[c.who] = clamp(state.relations[c.who] + d);
+    }
+    state.morale = clamp(state.morale + (opt.morale || 0));
+
+    var relChanged = false;
+    if (state.relations.wudi > beforeWudi) { deltas.push({ kind: 'up', text: '圣眷 ↑' }); relChanged = true; }
+    else if (state.relations.wudi < beforeWudi) { deltas.push({ kind: 'down', text: '圣眷 ↓' }); relChanged = true; }
+
+    if (state.relations.weiqing > beforeWeiqing) { deltas.push({ kind: 'up', text: '舅甥 ↑' }); relChanged = true; }
+    else if (state.relations.weiqing < beforeWeiqing) { deltas.push({ kind: 'down', text: '舅甥 ↓' }); relChanged = true; }
+
+    if (state.morale > beforeMorale) { deltas.push({ kind: 'up', text: '军心 ↑' }); relChanged = true; }
+    else if (state.morale < beforeMorale) { deltas.push({ kind: 'down', text: '军心 ↓' }); relChanged = true; }
+
+    if (relChanged) dossierUnread = true;
+
+    var primaryTagName = '';
+    (opt.tags || []).forEach(function (t) {
+      if (!hasTag(t)) state.tags.push(t);
+      var td = TAG_DICTIONARY[t];
+      if (td) {
+        primaryTagName = td.name;
+        deltas.push({ kind: 'tag', text: '获得【' + td.name + '】' });
+      }
+    });
+
+    if (ch.isCore) {
+      var choiceRecord = { nodeId: ch.coreNodeId, key: opt.key };
+      if (opt.recordAppendIf) {
+        var rc = opt.recordAppendIf;
+        choiceRecord.recordAppend = state.relations[rc.relation] <= rc.lte ? rc.text : null;
+      }
+      state.choices.push(choiceRecord);
+    }
+
+    var bridge = opt.bridge || '';
+    if (!bridge && ch.transition) {
+      bridge = ch.transition.fixed ? ch.transition.fixed
+        : (hasTag(ch.transition.ifTag) ? ch.transition.withTag : ch.transition.withoutTag);
+    }
+
+    state.lastOutcome = {
+      stepId: ch.stepId,
+      isCore: ch.isCore,
+      age: ch.age,
+      title: ch.title,
+      chosenText: opt.text,
+      instant: opt.instant,
+      reaction: opt.reaction || null,
+      deltas: deltas,
+      tagName: primaryTagName,
+      bridge: bridge
+    };
+    state.awaitingNext = true;
+    playTone(392, 0.14, 'triangle');
+    saveState();
+    render();
+    scrollToActive();
+  }
+
+  function advanceChapter() {
+    if (state.lastOutcome) {
+      state.historyLog.push(state.lastOutcome);
+      state.lastOutcome = null;
+    }
+    state.awaitingNext = false;
+    if (state.chapterIndex >= CHAPTERS.length - 1) {
+      state.stage = 'finale';
+    } else {
+      state.chapterIndex += 1;
+    }
+    playTone(523, 0.11, 'sine');
+    saveState();
+    render();
+    scrollToActive();
+  }
+
+  function chooseFinale(key) {
+    if (isFallen()) {
+      state.ending = 'fallen';
+    } else if (key === 'B') {
+      if (!rewriteUnlocked()) return;
+      state.ending = 'rewrite';
+    } else {
+      state.ending = 'orthodox';
+    }
+    state.stage = 'chronicle';
+    state.clearedOnce = true;
+    playTone(330, 0.25, 'triangle');
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildChronicle() {
+    var C = CHRONICLE;
+    var records = state.choices.map(function (ch) {
+      var opt = coreOptionOf(ch.nodeId, ch.key);
+      var text = opt.record;
+      if (ch.recordAppend) text += ch.recordAppend;
+      return fillTitle(text);
+    });
+
+    var falseNodes = [];
+    state.choices.forEach(function (ch) {
+      var opt = coreOptionOf(ch.nodeId, ch.key);
+      if (opt && opt.matchesHistoricalOutcome === false && falseNodes.indexOf(ch.nodeId) === -1) {
+        falseNodes.push(ch.nodeId);
+      }
+    });
+    falseNodes.sort(function (a, b) { return a - b; });
+    var comparison = falseNodes.length === 0
+      ? C.comparisonAllTrue
+      : C.comparisonSomeFalse.replace('{N}', String(falseNodes.length)).replace('{列表}', falseNodes.join('、'));
+
+    function tri(v, obj) { return v >= 1 ? obj.gte1 : (v <= -1 ? obj.lteMinus1 : obj.eq0); }
+    function ax(v, obj) { return v >= 2 ? obj.gte2 : (v <= -2 ? obj.lteMinus2 : obj.mid); }
+
+    var liganText = '';
+    Object.keys(C.relations.liganByTag).forEach(function (t) {
+      if (hasTag(t)) liganText = C.relations.liganByTag[t];
+    });
+
+    var held = state.tags.filter(function (t) {
+      var d = TAG_DICTIONARY[t];
+      return d && d.weight !== null && d.weight !== undefined;
+    }).sort(function (a, b) {
+      var da = TAG_DICTIONARY[a], db = TAG_DICTIONARY[b];
+      if (db.weight !== da.weight) return db.weight - da.weight;
+      if (db.node !== da.node) return db.node - da.node;
+      return a < b ? -1 : 1;
+    });
+    var tagComments = held.slice(0, 2).map(function (t) { return TAG_DICTIONARY[t].comment; });
+    while (tagComments.length < 2) tagComments.push(C.verdict.fallback);
+
+    var first, last;
+    if (state.ending === 'orthodox') {
+      first = C.verdict.first.orthodox;
+      last = (hasTag('TAG_IGNORE_HUNGER') || hasTag('TAG_KILL_LIGAN'))
+        ? C.verdict.last.orthodoxCold : C.verdict.last.orthodoxWarm;
+    } else if (state.ending === 'rewrite') {
+      first = C.verdict.first.rewrite;
+      if (state.morale <= -1) last = C.verdict.last.rewriteMoraleLteMinus1;
+      else if (state.relations.weiqing <= -1) last = C.verdict.last.rewriteWeiqingLteMinus1;
+      else last = C.verdict.last.rewriteElse;
+    } else {
+      if (state.morale >= 1) {
+        first = C.verdict.first.fallenMoraleGte1;
+        last = C.verdict.last.fallenMoraleGte1;
+      } else {
+        first = C.verdict.first.fallenMoraleLte0;
+        last = C.verdict.last.fallenMoraleLte0;
+      }
+    }
+
+    var seal = '正史';
+    if (state.ending === 'rewrite') seal = '改命';
+    else if (state.ending === 'fallen') seal = '绝笔';
+    else if (falseNodes.length > 0) seal = '史录';
+
+    var badges = [];
+    if (hasTag('TAG_CHAMPION')) badges.push('冠军侯');
+    held.slice(0, 3).forEach(function (t) {
+      var nm = TAG_DICTIONARY[t].name;
+      if (badges.indexOf(nm) === -1) badges.push(nm);
+    });
+
+    return {
+      seal: seal,
+      badges: badges,
+      sections: [
+        { heading: '这一生', lines: records.concat([comparison]) },
+        { heading: '人物关系与军心', lines: [tri(state.relations.weiqing, C.relations.weiqing), tri(state.relations.wudi, C.relations.wudi), liganText, tri(state.morale, C.relations.morale)].filter(Boolean) },
+        { heading: '你是怎样的人', lines: [ax(state.axes.sharp, C.axes.sharp), ax(state.axes.feeling, C.axes.feeling), ax(state.axes.lone, C.axes.lone)] },
+        { heading: '史官评语', lines: [fillTitle(first)].concat(tagComments).concat([last]) }
+      ]
+    };
+  }
+
+  /* ==================== 人物志动态内容 ==================== */
+  function buildDossierHTML() {
+    var wudiDesc = state.relations.wudi >= 2
+      ? '天子视你为破匈奴的不二奇才，未央宫赐宴不断，宠信一时无两。'
+      : (state.relations.wudi === 1
+        ? '陛下颇为赏识你的胆略，正有意把更重的兵权交到你手中。'
+        : (state.relations.wudi === 0
+          ? '天子仍在静观你的进退，既未冷落，也尚未完全托付重任。'
+          : '近来战事与应对屡屡不合圣心，未央宫传来的旨意渐渐冷淡。'));
+
+    var weiqingDesc = state.relations.weiqing >= 1
+      ? '舅舅一向沉稳护短，见你知进退、念旧情，待你比往日更为亲厚。'
+      : (state.relations.weiqing === 0
+        ? '大将军府与你相安无事，只是随着你声望日隆，二人私下闲话渐少。'
+        : '舅舅忧你锋芒过盛、轻进寡谋，虽从不在外人面前言说，心头却始终悬着。');
+
+    var moraleDesc = state.morale >= 1
+      ? '军中老卒私下都在传你的好，觉得这位年轻主将虽贵为外戚，却真把弟兄的命放在心上。'
+      : (state.morale === 0
+        ? '士卒奉令唯谨，敬畏你的战功，彼此之间却少了几分袍泽热络。'
+        : '营中底层士卒私下颇有微词，只是慑于你的军威，无人敢当面出声。');
+
+    var liganStatus = hasTag('TAG_KILL_LIGAN') ? '已殁' : (hasTag('TAG_RECONCILE_LIGAN') ? '冰释' : (hasTag('TAG_REPORT_LIGAN') ? '薄惩' : '暗怨'));
+    var liganDesc = hasTag('TAG_KILL_LIGAN')
+      ? '甘泉宫林间一箭毕命，天子对外讳言鹿触，然旧勋将门私下皆寒心。'
+      : (hasTag('TAG_RECONCILE_LIGAN')
+        ? '因你卸甲登门直言相劝，李氏与卫氏积怨竟由此化解。'
+        : (hasTag('TAG_REPORT_LIGAN')
+          ? '受天子薄惩后暂不敢生事，但眉宇间郁结未散。'
+          : '老将李广之子，长安城中隐有风闻，言其对大将军府积怨甚深。'));
+
+    var cards = [
+      { name: '汉武帝 · 刘彻', status: '圣眷：' + meterWord(state.relations.wudi, 'wudi'), desc: wudiDesc },
+      { name: '大将军 · 卫青', status: '舅甥：' + meterWord(state.relations.weiqing, 'weiqing'), desc: weiqingDesc },
+      { name: '随军士卒', status: '军心：' + meterWord(state.morale, 'morale'), desc: moraleDesc },
+      { name: '郎中令 · 李敢', status: liganStatus, desc: liganDesc }
+    ];
+
+    return cards.map(function (c) {
+      return '<div class="person-card">' +
+        '<div class="person-top"><span class="person-name">' + c.name + '</span>' +
+        '<span class="person-status">' + c.status + '</span></div>' +
+        '<p class="person-desc">' + c.desc + '</p></div>';
+    }).join('');
+  }
+
+  /* ==================== DOM 与渲染 ==================== */
+  var app = document.getElementById('app');
+  var eyeBtn = document.getElementById('eye-btn');
+  var soundBtn = document.getElementById('sound-btn');
+  var themeBtn = document.getElementById('theme-btn');
+  var restartBtn = document.getElementById('restart-btn');
+  var dossierModal = document.getElementById('dossier-modal');
+  var dossierBody = document.getElementById('dossier-body');
+  var closeDossierBtn = document.getElementById('close-dossier');
+  var resetSaveBtn = document.getElementById('reset-save');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  function openDossier() {
+    dossierUnread = false;
+    dossierBody.innerHTML = buildDossierHTML();
+    dossierModal.classList.add('open');
+    playTone(480, 0.08, 'sine');
+    var dot = document.getElementById('dossier-dot');
+    if (dot) dot.style.display = 'none';
+  }
+  function closeDossier() { dossierModal.classList.remove('open'); }
+  closeDossierBtn.addEventListener('click', closeDossier);
+  dossierModal.addEventListener('click', function (e) {
+    if (e.target === dossierModal) closeDossier();
+  });
+  var resetArmed = false;
+  var resetTimer = null;
+  resetSaveBtn.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetSaveBtn.textContent = '确认重置？进度与通关标记将清空';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        resetSaveBtn.textContent = '重置存档';
+      }, 3000);
+      return;
+    }
+    resetArmed = false;
+    resetSaveBtn.textContent = '重置存档';
+    resetSave();
+    closeDossier();
+    render();
+    showToast('存档已重置');
+  });
+
+  function applyChrome() {
+    document.documentElement.setAttribute('data-theme', state.theme === 'ink' ? 'ink' : 'paper');
+    var sc = 'changan';
+    if (state.stage === 'play') sc = CHAPTERS[state.chapterIndex].scene;
+    else if (state.stage === 'finale') sc = FINALE.scene;
+    document.documentElement.setAttribute('data-scene', sc);
+
+    themeBtn.textContent = state.theme === 'ink' ? '素简' : '墨夜';
+    eyeBtn.textContent = showHistoryEye ? '史眼：开' : '史眼：关';
+    eyeBtn.classList.toggle('active', showHistoryEye);
+    soundBtn.textContent = soundOn ? '音效：开' : '音效：关';
+    restartBtn.style.display = state.stage === 'intro' ? 'none' : 'inline-flex';
+  }
+
+  function scrollToActive() {
+    setTimeout(function () {
+      var target = document.getElementById('active-node-card');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 70);
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function renderDialogue(d) {
+    if (!d) return null;
+    var box = el('div', 'dialogue-card');
+    var av = el('div', 'speaker-avatar' + (d.isEmperor ? ' emperor' : ''), d.avatar);
+    var main = el('div', 'dialogue-main');
+    main.appendChild(el('div', 'speaker-name', d.speaker));
+    main.appendChild(el('p', 'speaker-line', d.line));
+    box.appendChild(av);
+    box.appendChild(main);
+    return box;
+  }
+
+  function renderHud() {
+    var hud = el('section', 'hud');
+    var top = el('div', 'hud-top');
+
+    var idWrap = el('div', 'hud-id');
+    idWrap.appendChild(el('span', 'hud-name', '霍去病'));
+    var ageStr = state.stage === 'finale' ? FINALE.age : CHAPTERS[state.chapterIndex].age;
+    idWrap.appendChild(el('span', 'hud-age', '· ' + ageStr));
+    var scKey = state.stage === 'finale' ? FINALE.scene : CHAPTERS[state.chapterIndex].scene;
+    idWrap.appendChild(el('span', 'hud-scene', SCENE_LABELS[scKey] || '长安'));
+    top.appendChild(idWrap);
+
+    var right = el('div', 'hud-right');
+    right.appendChild(el('span', 'hud-rank', currentRank()));
+    var dBtn = el('button', 'dossier-btn');
+    dBtn.type = 'button';
+    dBtn.appendChild(el('span', '', '人物志'));
+    if (dossierUnread) {
+      var dot = el('span', 'unread-dot');
+      dot.id = 'dossier-dot';
+      dBtn.appendChild(dot);
+    }
+    dBtn.addEventListener('click', openDossier);
+    right.appendChild(dBtn);
+    top.appendChild(right);
+    hud.appendChild(top);
+
+    var meters = el('div', 'hud-meters');
+    meters.title = '点击查看人物志详情';
+    meters.addEventListener('click', openDossier);
+    [
+      { label: '圣眷', val: state.relations.wudi, kind: 'wudi' },
+      { label: '舅甥', val: state.relations.weiqing, kind: 'weiqing' },
+      { label: '军心', val: state.morale, kind: 'morale' }
+    ].forEach(function (m) {
+      var box = el('div', 'meter');
+      var head = el('div', 'meter-head');
+      head.appendChild(el('span', '', m.label));
+      head.appendChild(el('span', 'meter-val', meterWord(m.val, m.kind)));
+      box.appendChild(head);
+      var segs = el('div', 'meter-segs');
+      var filled = m.val + 3;
+      for (var i = 1; i <= 5; i++) {
+        var seg = el('span', 'meter-seg');
+        if (i <= filled) seg.classList.add(m.val >= 1 ? 'high' : (m.val <= -1 ? 'low' : 'on'));
+        segs.appendChild(seg);
+      }
+      box.appendChild(segs);
+      meters.appendChild(box);
+    });
+    hud.appendChild(meters);
+
+    var track = el('div', 'age-track');
+    track.appendChild(el('span', '', '17岁'));
+    var barWrap = el('div', 'age-bar-wrap');
+    var barFill = el('div', 'age-bar-fill');
+    var pct = state.stage === 'finale' ? 100 : Math.round(((state.chapterIndex + 1) / (CHAPTERS.length + 1)) * 100);
+    barFill.style.width = pct + '%';
+    barWrap.appendChild(barFill);
+    track.appendChild(barWrap);
+    track.appendChild(el('span', '', '23岁'));
+    hud.appendChild(track);
+    return hud;
+  }
+
+  function renderHistoryList(timeline) {
+    state.historyLog.forEach(function (item) {
+      var card = el('article', 'past-entry' + (item.isCore ? '' : ' is-daily'));
+      var head = el('div', 'past-head');
+      head.appendChild(el('span', 'past-title', item.age + ' · ' + item.title));
+      if (item.tagName) head.appendChild(el('span', 'past-tag', item.tagName));
+      else if (!item.isCore) head.appendChild(el('span', 'past-tag', '日常'));
+      card.appendChild(head);
+      card.appendChild(el('p', 'past-choice', '你选了：' + item.chosenText));
+      var detailText = item.instant + (item.reaction ? '\n' + item.reaction.speaker + '：' + item.reaction.line : '');
+      card.appendChild(el('div', 'past-detail', detailText));
+      card.addEventListener('click', function () { card.classList.toggle('open'); });
+      timeline.appendChild(card);
+    });
+  }
+
+  function renderIntro() {
+    var box = el('section', 'intro-card');
+    box.appendChild(el('p', 'intro-kicker', '史海浮沉 · 完整人生模拟'));
+    var svgWrap = el('div');
+    svgWrap.innerHTML = '<svg class="crest" viewBox="0 0 88 88" fill="none" aria-hidden="true">' +
+      '<circle cx="44" cy="44" r="38" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2"/>' +
+      '<circle cx="44" cy="44" r="32" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3"/>' +
+      '<path d="M22 64 L66 20" stroke="#a63a2e" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M66 20 L55 23 L63 31 Z" fill="#a63a2e"/>' +
+      '<path d="M26 50 C34 38, 48 34, 60 40 C52 44, 48 52, 52 62 C44 56, 34 55, 26 50 Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3"/>' +
+      '</svg>';
+    box.appendChild(svgWrap);
+    box.appendChild(el('h1', 'hero-name', '霍去病'));
+    box.appendChild(el('p', 'hero-sub', '前140—前117 · 少年入局'));
+
+    var traits = el('div', 'trait-row');
+    ['外戚少年', '天生将才', '年十七出塞'].forEach(function (t) {
+      traits.appendChild(el('span', 'trait-pill', t));
+    });
+    box.appendChild(traits);
+
+    box.appendChild(el('p', 'intro-quote', '从十七岁初出大漠，到二十三岁卧病长安。七桩历史关隘之间，穿插长安雪夜、军营前夜与舅甥暗流——你的每一次应答，都会改写身边人对你的看法，最终落入《史官录》。'));
+
+    var hasMidSave = (state.chapterIndex > 0 || state.awaitingNext) && state.stage !== 'chronicle';
+    var startBtn = el('button', 'primary-btn', hasMidSave ? '重新入局 · 开启此生' : '入局 · 开始此生');
+    startBtn.type = 'button';
+    startBtn.addEventListener('click', function () {
+      var theme = state.theme, cleared = state.clearedOnce;
+      state = createGame();
+      state.theme = theme;
+      state.clearedOnce = cleared;
+      state.stage = 'play';
+      dossierUnread = false;
+      playTone(440, 0.14, 'triangle');
+      saveState();
+      render();
+    });
+    box.appendChild(startBtn);
+
+    if (hasMidSave) {
+      var resumeBtn = el('button', 'resume-link', '继续上次未完的人生（第 ' + (state.chapterIndex + 1) + '/' + CHAPTERS.length + ' 幕）');
+      resumeBtn.type = 'button';
+      resumeBtn.addEventListener('click', function () {
+        state.stage = state.chapterIndex >= CHAPTERS.length ? 'finale' : 'play';
+        render();
+      });
+      box.appendChild(resumeBtn);
+    }
+
+    box.appendChild(el('p', 'intro-hint', '默认隐藏史实剧透 · 顶部随时可翻阅“人物志”或开启“史眼”'));
+    app.appendChild(box);
+  }
+
+  function renderPlay() {
+    app.appendChild(renderHud());
+    var timeline = el('div', 'timeline');
+    renderHistoryList(timeline);
+
+    var ch = CHAPTERS[state.chapterIndex];
+    var card = el('article', 'active-card' + (ch.isCore ? '' : ' is-daily'));
+    card.id = 'active-node-card';
+
+    var eraBar = el('div', 'node-era');
+    eraBar.appendChild(el('span', '', ch.era + ' · ' + ch.age));
+    eraBar.appendChild(el('span', 'kind-pill' + (ch.isCore ? '' : ' daily'), ch.isCore ? '历史关隘 ' + ch.coreNodeId + '/7' : '长安 / 军中日常'));
+    card.appendChild(eraBar);
+
+    var titleRow = el('div', 'node-title-row');
+    titleRow.appendChild(el('h2', 'node-title', ch.title));
+    if (ch.sceneTag) titleRow.appendChild(el('span', 'scene-badge', ch.sceneTag));
+    card.appendChild(titleRow);
+
+    if (ch.atmosphere) card.appendChild(el('p', 'atmosphere-line', ch.atmosphere));
+    ch.body.split('\n').forEach(function (line) {
+      card.appendChild(el('p', 'node-body', line));
+    });
+
+    /* 延迟回响 */
+    if (ch.echoByTag) {
+      Object.keys(ch.echoByTag).forEach(function (t) {
+        if (hasTag(t)) card.appendChild(el('p', 'node-echo', ch.echoByTag[t]));
+      });
+    }
+    if (ch.echoByWeiqing) {
+      if (state.relations.weiqing <= -1) card.appendChild(el('p', 'node-echo', ch.echoByWeiqing.lteMinus1));
+      else if (state.relations.weiqing >= 1) card.appendChild(el('p', 'node-echo', ch.echoByWeiqing.gtePlus1));
+    }
+
+    /* 人物对话卡 */
+    var dlg = ch.dialogue;
+    if (!dlg && ch.dialogueByWeiqing) {
+      dlg = state.relations.weiqing <= -1 ? ch.dialogueByWeiqing.lteMinus1
+        : (state.relations.weiqing >= 1 ? ch.dialogueByWeiqing.gtePlus1 : ch.dialogueByWeiqing.eq0);
+    }
+    var dlgEl = renderDialogue(dlg);
+    if (dlgEl) card.appendChild(dlgEl);
+
+    if (state.awaitingNext && state.lastOutcome) {
+      var out = el('div', 'outcome-box');
+      out.appendChild(el('p', 'outcome-chosen', '你的抉择：' + state.lastOutcome.chosenText));
+      out.appendChild(el('p', 'outcome-text', state.lastOutcome.instant));
+      if (state.lastOutcome.reaction) {
+        var rEl = renderDialogue(state.lastOutcome.reaction);
+        if (rEl) out.appendChild(rEl);
+      }
+      if (state.lastOutcome.deltas.length) {
+        var dRow = el('div', 'delta-row');
+        state.lastOutcome.deltas.forEach(function (d) {
+          dRow.appendChild(el('span', 'delta-pill delta-' + d.kind, d.text));
+        });
+        out.appendChild(dRow);
+      }
+      if (state.lastOutcome.bridge) {
+        out.appendChild(el('p', 'bridge-line', state.lastOutcome.bridge));
+      }
+      var nextBtn = el('button', 'primary-btn', state.chapterIndex >= CHAPTERS.length - 1 ? '步入元狩六年（终局） →' : '继续前行 →');
+      nextBtn.type = 'button';
+      nextBtn.addEventListener('click', advanceChapter);
+      out.appendChild(nextBtn);
+      card.appendChild(out);
+    } else {
+      var list = el('div', 'choices');
+      var order = state.orders[ch.stepId] || ch.options.map(function (o) { return o.key; });
+      order.forEach(function (k) {
+        var opt = null;
+        for (var i = 0; i < ch.options.length; i++) {
+          if (ch.options[i].key === k) { opt = ch.options[i]; break; }
+        }
+        if (!opt) return;
+        var b = el('button', 'choice-btn');
+        b.type = 'button';
+        b.appendChild(el('span', '', opt.text));
+        if (opt.sub) b.appendChild(el('span', 'choice-sub', opt.sub));
+        if (showHistoryEye && opt.historyLabel) {
+          var meta = el('span', 'choice-meta');
+          var isYanyi = opt.historyLabel === '【演绎】';
+          meta.appendChild(el('span', 'hist-tag' + (isYanyi ? ' yanyi' : ''), opt.historyLabel));
+          b.appendChild(meta);
+        }
+        b.addEventListener('click', function () { pickOption(opt); });
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+    }
+
+    timeline.appendChild(card);
+    app.appendChild(timeline);
+  }
+
+  function renderFinale() {
+    app.appendChild(renderHud());
+    var timeline = el('div', 'timeline');
+    renderHistoryList(timeline);
+
+    var card = el('article', 'active-card');
+    card.id = 'active-node-card';
+    var eraBar = el('div', 'node-era');
+    eraBar.appendChild(el('span', '', FINALE.era));
+    eraBar.appendChild(el('span', 'kind-pill', '终局'));
+    card.appendChild(eraBar);
+    card.appendChild(el('h2', 'node-title', FINALE.title));
+    card.appendChild(el('p', 'atmosphere-line', FINALE.atmosphere));
+    card.appendChild(el('p', 'node-body', FINALE.body));
+
+    var fallen = isFallen();
+    var echo = null;
+    if (fallen && state.morale >= 1) echo = FINALE.echoes[0].text;
+    else if (fallen && state.morale <= 0) echo = FINALE.echoes[1].text;
+    else if (state.morale >= 1) echo = FINALE.echoes[2].text;
+    else if (state.morale <= -1 && state.relations.wudi >= 1) echo = FINALE.echoes[3].text;
+    if (echo) card.appendChild(el('p', 'node-echo', echo));
+
+    var dlgEl = renderDialogue(FINALE.dialogue);
+    if (dlgEl) card.appendChild(dlgEl);
+
+    var list = el('div', 'choices');
+    if (fallen) {
+      var bOnly = el('button', 'choice-btn');
+      bOnly.type = 'button';
+      bOnly.appendChild(el('span', '', FINALE.fallenExit));
+      bOnly.addEventListener('click', function () { chooseFinale('A'); });
+      list.appendChild(bOnly);
+    } else {
+      [FINALE.optionA, FINALE.optionB].forEach(function (opt) {
+        var locked = opt.key === 'B' && !rewriteUnlocked();
+        var b = el('button', 'choice-btn');
+        b.type = 'button';
+        b.disabled = locked;
+        b.appendChild(el('span', '', opt.text));
+        if (showHistoryEye) {
+          var meta = el('span', 'choice-meta');
+          meta.appendChild(el('span', 'hist-tag' + (opt.key === 'B' ? ' yanyi' : ''), opt.historyLabel));
+          b.appendChild(meta);
+        }
+        if (locked) b.appendChild(el('span', 'lock-reason', '未解锁：' + opt.lockedHint));
+        else b.addEventListener('click', function () { chooseFinale(opt.key); });
+        list.appendChild(b);
+      });
+    }
+    card.appendChild(list);
+    timeline.appendChild(card);
+    app.appendChild(timeline);
+  }
+
+  function renderChronicle() {
+    var ch = buildChronicle();
+    var card = el('section', 'scroll-card');
+    card.appendChild(el('span', 'scroll-seal', ch.seal));
+    card.appendChild(el('p', 'scroll-kicker', '史海浮沉 · 终局结算'));
+    card.appendChild(el('h2', 'scroll-title', '《史官录》'));
+    card.appendChild(el('p', 'scroll-span', '霍去病 · 17岁 — 23岁 · ' + currentRank()));
+
+    if (ch.badges.length) {
+      var bRow = el('div', 'scroll-badges');
+      ch.badges.forEach(function (b) { bRow.appendChild(el('span', 'scroll-badge', b)); });
+      card.appendChild(bRow);
+    }
+
+    var axisGrid = el('div', 'axis-grid');
+    [
+      { label: '锐 / 稳', v: state.axes.sharp, hi: '疾锐', lo: '持重', mid: '兼济' },
+      { label: '情 / 功', v: state.axes.feeling, hi: '重情', lo: '尚功', mid: '权衡' },
+      { label: '孤 / 群', v: state.axes.lone, hi: '独行', lo: '善群', mid: '莫测' }
+    ].forEach(function (a) {
+      var box = el('div', 'axis-box');
+      box.appendChild(el('span', 'axis-label', a.label));
+      box.appendChild(el('span', 'axis-word', a.v >= 2 ? a.hi : (a.v <= -2 ? a.lo : a.mid)));
+      axisGrid.appendChild(box);
+    });
+    card.appendChild(axisGrid);
+
+    ch.sections.forEach(function (sec) {
+      var s = el('div', 'scroll-sec');
+      s.appendChild(el('h3', '', sec.heading));
+      sec.lines.forEach(function (line) { s.appendChild(el('p', '', line)); });
+      card.appendChild(s);
+    });
+
+    var actions = el('div', 'scroll-actions');
+    var copyBtn = el('button', 'secondary-btn', '复制《史官录》');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', function () {
+      var text = ['《史官录》· 霍去病（' + ch.seal + '）'].concat(
+        ch.sections.map(function (s) { return '\n【' + s.heading + '】\n' + s.lines.join('\n'); })
+      ).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast('已复制《史官录》'); }, function () { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    var againBtn = el('button', 'primary-btn', '再活一世');
+    againBtn.type = 'button';
+    againBtn.addEventListener('click', function () {
+      var theme = state.theme;
+      state = createGame();
+      state.theme = theme;
+      state.clearedOnce = true;
+      state.stage = 'play';
+      dossierUnread = false;
+      playTone(440, 0.14, 'triangle');
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    actions.appendChild(copyBtn);
+    actions.appendChild(againBtn);
+    card.appendChild(actions);
+    app.appendChild(card);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已复制《史官录》'); } catch (e) { showToast('复制失败，请手动选中'); }
+    document.body.removeChild(ta);
+  }
+
+  function render() {
+    applyChrome();
+    app.innerHTML = '';
+    if (state.stage === 'intro') renderIntro();
+    else if (state.stage === 'play') renderPlay();
+    else if (state.stage === 'finale') renderFinale();
+    else if (state.stage === 'chronicle') renderChronicle();
+  }
+
+  /* ==================== 顶部控件绑定 ==================== */
+  eyeBtn.addEventListener('click', function () {
+    showHistoryEye = !showHistoryEye;
+    showToast(showHistoryEye ? '已开启“史眼”：显示主线史实标签' : '已关闭“史眼”：隐藏史实剧透');
+    render();
+  });
+
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    if (soundOn) playTone(523, 0.09, 'sine');
+    applyChrome();
+  });
+
+  themeBtn.addEventListener('click', function () {
+    state.theme = state.theme === 'ink' ? 'paper' : 'ink';
+    saveState();
+    applyChrome();
+  });
+
+  var restartArmed = false;
+  var restartTimer = null;
+  restartBtn.addEventListener('click', function () {
+    if (!restartArmed) {
+      restartArmed = true;
+      restartBtn.textContent = '确认重开';
+      restartBtn.classList.add('active');
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(function () {
+        restartArmed = false;
+        restartBtn.textContent = '重开';
+        restartBtn.classList.remove('active');
+      }, 3000);
+      return;
+    }
+    restartArmed = false;
+    restartBtn.textContent = '重开';
+    restartBtn.classList.remove('active');
+    var theme = state.theme, cleared = state.clearedOnce;
+    state = createGame();
+    state.theme = theme;
+    state.clearedOnce = cleared;
+    state.stage = 'intro';
+    dossierUnread = false;
+    saveState();
+    render();
+  });
+
+  /* 初始化（无存档时同步主站深浅色主题） */
+  state = loadState();
+  if (!state) {
+    state = createGame();
+    try { if (localStorage.getItem('theme') === 'dark') state.theme = 'ink'; } catch (e) {}
+  }
+  render();
+})();
+</script>
 </body>
 </html>
