@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-scene="dawn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>史官观心录 — Still Becoming</title>
+<meta name="description" content="十二幕旧日处境，凭第一直觉作答，合卷后映照与你同频的历史人物。历史叙事人格投射，非心理量表。">
+<link rel="canonical" href="https://stillbecoming.cv/game/guanxin/">
+<meta property="og:title" content="史官观心录">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stillbecoming.cv/game/guanxin/">
+<meta property="og:description" content="十二幕旧日处境，凭第一直觉作答，合卷后映照与你同频的历史人物。">
+<meta property="og:image" content="https://stillbecoming.cv/season-winter.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="史官观心录">
+<meta name="twitter:description" content="十二幕旧日处境，凭第一直觉作答，合卷后映照与你同频的历史人物。">
+<meta name="twitter:image" content="https://stillbecoming.cv/season-winter.webp">
+<style>
+  :root {
+    /* 护眼暖茶宣（全部文本与辅色均通过 WCAG AA >= 4.5:1） */
+    --bg: #e7dfd1;
+    --bg-deep: #dcd2c1;
+    --paper: #ece5d8;
+    --ink: #362f28;         /* 9.96:1 */
+    --ink-soft: #52493f;    /* 6.82:1 */
+    --muted: #655847;       /* 5.22:1 */
+    --ochre: #6b522e;       /* 5.58:1 */
+    --accent: #8f4439;      /* 5.20:1 */
+    --accent-soft: rgba(143, 68, 57, 0.09);
+    --accent-ink: #f4eee3;  /* 5.75:1 on #8f4439 */
+    --teal: #2e6b62;        /* 5.12:1 呼应主站青绿 */
+    --teal-soft: rgba(46, 107, 98, 0.10);
+    --faint: rgba(54, 47, 40, 0.11);
+    --hair: rgba(54, 47, 40, 0.22);
+    --btn-ink: #362f28;
+    --btn-text: #f0e9dc;
+    --wash: rgba(154, 122, 74, 0.07);
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+
+  /* 夜间直接对齐 stillbecoming.cv 主站蓝灰底 #131c26 + 青绿 + 柔朱砂 */
+  html[data-theme="ink"] {
+    --bg: #131c26;
+    --bg-deep: #1b2735;
+    --paper: #17222e;
+    --ink: #d8d2c4;         /* 11.4:1 */
+    --ink-soft: #b2b8be;    /* 8.15:1 */
+    --muted: #939da8;       /* 5.78:1 */
+    --ochre: #c8a873;       /* 7.62:1 */
+    --accent: #cf8678;      /* 5.65:1 */
+    --accent-soft: rgba(207, 134, 120, 0.14);
+    --accent-ink: #131c26;  /* 5.65:1 on #cf8678 */
+    --teal: #64b0a4;        /* 6.80:1 */
+    --teal-soft: rgba(100, 176, 164, 0.14);
+    --faint: rgba(216, 210, 196, 0.10);
+    --hair: rgba(216, 210, 196, 0.20);
+    --btn-ink: #d8d2c4;
+    --btn-text: #131c26;
+    --wash: rgba(100, 176, 164, 0.06);
+  }
+
+  /* 仅日间叠场景微光，不覆盖夜间蓝灰氛围 */
+  html[data-theme="paper"][data-scene="dawn"]   { --wash: rgba(182, 142, 82, 0.09); }
+  html[data-theme="paper"][data-scene="court"]  { --wash: rgba(143, 68, 57, 0.06); }
+  html[data-theme="paper"][data-scene="rain"]   { --wash: rgba(46, 107, 98, 0.08); }
+  html[data-theme="paper"][data-scene="night"]  { --wash: rgba(74, 82, 108, 0.08); }
+  html[data-theme="paper"][data-scene="autumn"] { --wash: rgba(132, 108, 66, 0.08); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 85% 38% at 50% 0%, var(--wash) 0%, transparent 72%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    min-height: 100svh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    transition: background-color .35s ease, color .25s ease;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶部 2px 细墨线进度（青绿至朱砂） */
+  .ink-thread {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+    background: transparent; pointer-events: none;
+  }
+  .ink-thread-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--accent));
+    transition: width .45s cubic-bezier(0.22, 1, 0.36, 1), opacity .3s ease;
+    opacity: 0;
+  }
+
+  /* 极简书眉顶栏（按钮高度 >= 44px，移动端好点） */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--faint);
+    padding: 4px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .site-back {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px; letter-spacing: 0.03em; font-style: italic;
+    color: var(--muted); text-decoration: none; white-space: nowrap;
+    transition: color .2s ease;
+  }
+  .site-back:hover { color: var(--ink); }
+  .brand-sep { color: var(--hair); font-size: 12px; user-select: none; }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 14px; letter-spacing: 0.16em; font-weight: 700; color: var(--ink); white-space: nowrap;
+  }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .text-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 4px; border: none; background: transparent;
+    color: var(--muted); font: inherit; font-size: 13px; letter-spacing: 0.06em;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0; line-height: 1;
+    transition: color .2s ease;
+  }
+  .text-btn:hover { color: var(--ink); }
+  .text-btn.active { color: var(--accent); font-weight: 600; }
+
+  .shell {
+    width: 100%; max-width: 560px; margin: 0 auto;
+    padding: 20px 22px 56px; flex: 1; display: flex; flex-direction: column;
+  }
+
+  @keyframes fadePaper {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== 封面页 ========== */
+  .cover {
+    position: relative;
+    margin: auto 0;
+    padding: 12px 0 10px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    animation: fadePaper .45s ease-out;
+  }
+  .sb-seal {
+    display: inline-block;
+    background: var(--accent); color: var(--accent-ink);
+    font-family: var(--font-serif);
+    font-size: 12px; font-weight: 700; line-height: 1.3; padding: 6px 5px;
+    writing-mode: vertical-rl; letter-spacing: 0.24em;
+    border-radius: 2px; user-select: none;
+  }
+  .cover-seal-badge { position: absolute; top: 8px; right: 0; }
+  .cover-kicker {
+    margin: 0 0 14px; font-size: 12.5px; letter-spacing: 0.22em; color: var(--teal); font-weight: 600;
+  }
+  .cover-title {
+    margin: 0; font-family: var(--font-serif);
+    font-size: 38px; font-weight: 700; letter-spacing: 0.22em; text-indent: 0.22em;
+    color: var(--ink);
+  }
+  .cover-sub {
+    margin: 10px 0 22px; font-size: 13px; letter-spacing: 0.12em; color: var(--muted);
+  }
+  .cover-prose {
+    margin: 0 auto 26px; max-width: 390px;
+    font-size: 15px; line-height: 1.9; color: var(--ink-soft);
+  }
+
+  /* 镜像展示偏好三选一 */
+  .pref-wrap { width: 100%; max-width: 340px; margin: 0 auto 24px; }
+  .pref-caption {
+    margin: 0 0 10px; font-size: 12.5px; letter-spacing: 0.1em; color: var(--muted);
+  }
+  .pref-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+  }
+  .pref-btn {
+    min-height: 48px; border: none; background: transparent;
+    color: var(--muted); font: inherit; font-size: 14px; letter-spacing: 0.08em;
+    cursor: pointer; position: relative; transition: color .2s ease;
+  }
+  .pref-btn + .pref-btn { border-left: 1px solid var(--faint); }
+  .pref-btn:hover { color: var(--ink); }
+  .pref-btn.selected { color: var(--accent); font-weight: 700; }
+  .pref-btn.selected::after {
+    content: ""; position: absolute; left: 18%; right: 18%; bottom: 0;
+    height: 2px; background: var(--accent);
+  }
+
+  .ink-btn {
+    width: 100%; max-width: 340px; min-height: 50px;
+    background: var(--btn-ink); color: var(--btn-text);
+    border: none; border-radius: 3px;
+    font: inherit; font-size: 15px; font-weight: 600;
+    letter-spacing: 0.22em; text-indent: 0.22em;
+    cursor: pointer; padding: 13px 20px;
+    transition: opacity .2s ease;
+  }
+  .ink-btn:hover { opacity: 0.9; }
+  .ink-btn:active { opacity: 0.82; }
+
+  .ghost-btn {
+    margin-top: 12px; min-height: 44px; background: transparent; border: none;
+    color: var(--teal); font: inherit; font-size: 13.5px; letter-spacing: 0.06em;
+    cursor: pointer; padding: 6px 10px; border-bottom: 1px solid var(--teal-soft);
+  }
+  .cover-note {
+    margin: 14px 0 0; font-size: 12.5px; color: var(--muted);
+  }
+  .site-colophon {
+    width: 100%; margin-top: 30px; padding-top: 14px;
+    border-top: 1px solid var(--faint);
+    text-align: center; font-size: 12.5px; letter-spacing: 0.08em; color: var(--muted);
+  }
+  .site-colophon em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic; margin-right: 8px; color: var(--ink-soft);
+  }
+
+  /* ========== 答题页（一页一境，12 次直觉点击 + 可回退改选） ========== */
+  .scene-page {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 4px 0 18px;
+    animation: fadePaper .32s ease-out;
+  }
+  .folio-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; letter-spacing: 0.1em; color: var(--muted);
+    padding-bottom: 10px; border-bottom: 1px solid var(--faint);
+    margin-bottom: 16px;
+  }
+  .folio-left { display: flex; align-items: center; gap: 10px; }
+  .back-step-btn {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 2px;
+    border: none; background: transparent; color: var(--teal);
+    font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .folio-num { color: var(--ochre); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .scene-title {
+    margin: 0 0 8px; font-family: var(--font-serif);
+    font-size: 24px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink);
+  }
+  .scene-atmo {
+    margin: 0 0 10px; font-size: 14.5px; line-height: 1.72; color: var(--ink-soft);
+  }
+  .scene-body {
+    margin: 0 0 14px; font-size: 16.5px; line-height: 1.78; font-weight: 500; color: var(--ink);
+  }
+
+  /* 人物原声：左青绿细线呼应主站，减少垂直占位 */
+  .voice-quote {
+    margin: 0 0 18px; padding: 2px 0 2px 13px;
+    border-left: 2px solid var(--teal);
+  }
+  .voice-speaker {
+    font-size: 12.5px; letter-spacing: 0.1em; color: var(--teal);
+    margin: 0 0 3px; font-weight: 600;
+  }
+  .voice-line {
+    margin: 0; font-family: var(--font-serif);
+    font-size: 15px; line-height: 1.68; color: var(--ink-soft);
+  }
+
+  /* 四选一条陈：无 hover 位移抖动，触屏零粘滞 */
+  .choice-list { border-top: 1px solid var(--hair); }
+  .choice-row {
+    width: 100%; min-height: 52px;
+    display: flex; align-items: flex-start; gap: 12px;
+    text-align: left; background: transparent; color: var(--ink);
+    border: none; border-bottom: 1px solid var(--faint);
+    border-left: 3px solid transparent;
+    padding: 13px 10px 13px 11px;
+    font: inherit; font-size: 15px; line-height: 1.62;
+    cursor: pointer;
+    transition: background-color .18s ease, border-left-color .18s ease, opacity .22s ease;
+  }
+  .choice-row:focus { outline: none; }
+  .choice-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .choice-row:hover {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .choice-row:hover .choice-idx { color: var(--accent); }
+  }
+  .choice-row:active { background: var(--accent-soft); }
+  .choice-idx {
+    flex-shrink: 0; width: 20px; padding-top: 1px;
+    font-family: var(--font-serif); font-size: 13px; color: var(--muted);
+  }
+  .choice-txt { flex: 1; }
+  .choice-row.is-chosen {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+  .choice-row.is-chosen .choice-idx { color: var(--accent); font-weight: 700; }
+  .choice-row.is-dim { opacity: 0.75; }
+
+  /* 纯镜头感极短收束（不评价性格，由用户看清后自主翻页，也可随时改选） */
+  .beat-bar {
+    margin-top: 14px; padding: 12px 14px;
+    background: var(--bg-deep); border-left: 3px solid var(--accent);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    animation: fadePaper .24s ease-out;
+  }
+  .beat-text {
+    font-family: var(--font-serif); font-size: 14.5px; line-height: 1.7; color: var(--ink);
+    flex: 1;
+  }
+  .beat-next-btn {
+    flex-shrink: 0; min-height: 44px; padding: 0 16px;
+    background: var(--btn-ink); color: var(--btn-text);
+    border: none; border-radius: 3px;
+    font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: 0.1em;
+    cursor: pointer; white-space: nowrap;
+    transition: opacity .18s ease;
+  }
+  .beat-next-btn:hover { opacity: 0.9; }
+
+  /* ========== 合卷瞬影（0.65s，支持点击跳过与 prefers-reduced-motion） ========== */
+  .sealing-screen {
+    margin: auto 0; text-align: center; padding: 48px 0; cursor: pointer;
+    animation: fadePaper .3s ease-out;
+  }
+  .sealing-stamp {
+    width: 54px; height: 54px; margin: 0 auto 20px;
+    border: 1.5px solid var(--accent); border-radius: 3px;
+    color: var(--accent); font-family: var(--font-serif);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; letter-spacing: 0.1em;
+  }
+  .sealing-line {
+    margin: 0 0 6px; font-family: var(--font-serif);
+    font-size: 17px; letter-spacing: 0.2em; color: var(--ink);
+  }
+  .sealing-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+  /* ========== 终局：《史官录》 ========== */
+  .dossier { padding: 6px 0 24px; animation: fadePaper .45s ease-out; }
+  .dossier-head {
+    position: relative; padding-bottom: 18px;
+    border-bottom: 2px solid var(--teal);
+    margin-bottom: 22px;
+  }
+  .dossier-seal { position: absolute; top: 2px; right: 0; }
+  .dossier-kicker {
+    margin: 0 0 6px; font-size: 12.5px; letter-spacing: 0.14em; color: var(--teal); font-weight: 600;
+  }
+  .dossier-title {
+    margin: 0 0 10px; font-family: var(--font-serif);
+    font-size: 28px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink);
+  }
+  .dossier-axes {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-serif); font-size: 14.5px; letter-spacing: 0.14em;
+    color: var(--accent); font-weight: 700;
+  }
+
+  /* 个人化证据判语（引用用户具体两幕选择） */
+  .personal-verdict {
+    margin: 0 0 22px; padding: 14px 16px;
+    background: var(--bg-deep); border-left: 3px solid var(--accent);
+    font-family: var(--font-serif); font-size: 15.5px; line-height: 1.85; color: var(--ink);
+  }
+  .pv-tag {
+    display: block; margin-bottom: 6px;
+    font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.12em;
+    color: var(--accent); font-weight: 600;
+  }
+
+  /* 古人镜像志 */
+  .mirror-block {
+    padding-bottom: 22px; margin-bottom: 22px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .mirror-top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .mirror-name {
+    margin: 0; font-family: var(--font-serif);
+    font-size: 36px; font-weight: 700; letter-spacing: 0.16em; color: var(--ink);
+  }
+  .mirror-meta { font-size: 13px; color: var(--muted); }
+  .mirror-meta em { font-style: normal; color: var(--teal); font-weight: 600; margin-right: 8px; }
+  .mirror-quote {
+    margin: 0 0 16px; font-family: var(--font-serif);
+    font-size: 16px; line-height: 1.88; color: var(--ink);
+    padding-left: 13px; border-left: 2px solid var(--ochre);
+  }
+
+  /* 双栏编辑部旁注（呼应主站 .v4-sidenotes） */
+  .ev-grid {
+    display: flex; flex-direction: column; gap: 10px;
+    padding-top: 12px; border-top: 1px solid var(--faint);
+  }
+  .ev-row {
+    display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: baseline;
+    font-size: 14px; line-height: 1.82; color: var(--ink-soft); margin: 0;
+  }
+  .ev-key { color: var(--ochre); font-weight: 700; font-size: 12.5px; letter-spacing: 0.06em; }
+  .src-tier {
+    display: inline-block; font-size: 11.5px; padding: 1px 5px; margin-right: 6px;
+    border-radius: 2px; background: var(--teal-soft); color: var(--teal); font-weight: 600;
+  }
+
+  /* 次像（另一面的你） */
+  .alt-box {
+    margin-bottom: 22px; padding: 14px 16px;
+    background: var(--bg-deep); border-left: 3px solid var(--teal);
+  }
+  .alt-head {
+    margin: 0 0 6px; font-size: 12.5px; letter-spacing: 0.1em; color: var(--teal); font-weight: 700;
+  }
+  .alt-body { margin: 0; font-size: 14.5px; line-height: 1.8; color: var(--ink-soft); }
+  .alt-body strong { font-family: var(--font-serif); font-size: 16px; color: var(--ink); }
+
+  /* 四维心性刻尺（清晰三档文字 + 8px 轨道 + 主站青绿/朱砂双色） */
+  .section-block {
+    padding-bottom: 22px; margin-bottom: 22px;
+    border-bottom: 1px solid var(--faint);
+  }
+  .section-cap {
+    margin: 0 0 14px; font-size: 13px; letter-spacing: 0.18em;
+    color: var(--muted); font-weight: 700;
+  }
+  .scale-row { margin-bottom: 18px; }
+  .scale-row:last-child { margin-bottom: 0; }
+  .scale-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 7px; font-size: 13.5px;
+  }
+  .scale-side { color: var(--muted); }
+  .scale-side.win { color: var(--ink); font-weight: 700; }
+  .scale-badge {
+    font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em;
+  }
+  .scale-badge.mid { color: var(--teal); }
+  .scale-track {
+    position: relative; height: 8px; border-radius: 4px;
+    background: var(--bg-deep);
+  }
+  .scale-mid {
+    position: absolute; left: 50%; top: -4px; width: 2px; height: 16px;
+    background: var(--hair); transform: translateX(-50%); z-index: 2;
+  }
+  .scale-fill {
+    position: absolute; top: 0; bottom: 0; border-radius: 4px;
+    background: var(--accent); opacity: 0.78; z-index: 1;
+  }
+  .scale-fill.mid { background: var(--teal); opacity: 0.75; }
+  .scale-dot {
+    position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+    transform: translate(-50%, -50%); z-index: 3;
+  }
+  .scale-dot.mid { background: var(--teal); }
+  .scale-note {
+    margin: 12px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.7;
+  }
+
+  .prose-p { margin: 0 0 10px; font-size: 15px; line-height: 1.9; color: var(--ink); }
+  .prose-p:last-child { margin-bottom: 0; }
+  .prose-tags { margin-top: 10px; font-size: 13px; letter-spacing: 0.1em; color: var(--ochre); font-weight: 600; }
+  .dossier-motto {
+    margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--faint);
+    font-family: var(--font-serif); font-size: 14px; line-height: 1.8; color: var(--ink);
+  }
+  .disclaimer { margin: 10px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+
+  /* 终局操作区：一键保存 3:4 藏书票图 + 复制文字 + 重展 */
+  .dossier-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;
+  }
+  .dossier-actions .ink-btn { grid-column: 1 / -1; max-width: none; letter-spacing: 0.14em; text-indent: 0.14em; }
+  .outline-btn {
+    min-height: 48px; background: transparent; color: var(--ink);
+    border: 1px solid var(--hair); border-radius: 3px;
+    font: inherit; font-size: 14px; letter-spacing: 0.08em; cursor: pointer; padding: 10px 12px;
+    transition: border-color .2s, color .2s;
+  }
+  .outline-btn:hover { border-color: var(--ink); }
+
+  /* 藏书票图片预览弹层 */
+  .poster-modal {
+    position: fixed; inset: 0; background: rgba(15, 20, 28, 0.72);
+    z-index: 85; display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .poster-modal.open { display: flex; }
+  .poster-box {
+    width: 100%; max-width: 390px; max-height: 90dvh; overflow-y: auto;
+    background: var(--bg); border: 1px solid var(--hair); border-radius: 4px;
+    padding: 16px; text-align: center;
+  }
+  .poster-img {
+    width: 100%; height: auto; display: block; border-radius: 2px;
+    border: 1px solid var(--faint); margin-bottom: 12px;
+  }
+  .poster-tip { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+  .poster-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--ink); color: var(--bg);
+    padding: 9px 18px; border-radius: 3px; font-size: 13px; letter-spacing: 0.06em;
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    .shell { padding: 14px 16px 44px; }
+    .topbar { padding: 2px 14px; }
+    .cover-title { font-size: 32px; }
+    .scene-title { font-size: 21px; }
+    .scene-atmo { font-size: 14px; line-height: 1.65; margin-bottom: 8px; }
+    .scene-body { font-size: 15.5px; line-height: 1.7; margin-bottom: 12px; }
+    .voice-quote { margin-bottom: 14px; }
+    .choice-row { padding: 11px 8px 11px 10px; font-size: 14.5px; line-height: 1.56; min-height: 48px; }
+    .mirror-name { font-size: 30px; }
+    .ev-row { grid-template-columns: 68px 1fr; gap: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="ink-thread" aria-hidden="true"><div id="ink-thread-fill" class="ink-thread-fill"></div></div>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="site-back" href="https://stillbecoming.cv/">← Still Becoming</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="brand-title">史官观心录</span>
+    </div>
+    <div class="top-actions">
+      <button id="theme-btn" class="text-btn" type="button">夜读</button>
+      <button id="restart-btn" class="text-btn" type="button" style="display:none;">重来</button>
+    </div>
+  </header>
+
+  <main id="app" class="shell" aria-live="polite"></main>
+
+  <div id="poster-modal" class="poster-modal" role="dialog" aria-modal="true" aria-label="个人藏书票分享图">
+    <div class="poster-box">
+      <img id="poster-img" class="poster-img" alt="史官观心录个人藏书票">
+      <p class="poster-tip">手机端可直接长按上方图片保存，或点击下方下载</p>
+      <div class="poster-btns">
+        <button id="download-poster-btn" class="ink-btn" type="button" style="max-width:none;min-height:44px;font-size:14px;letter-spacing:0.1em;text-indent:0.1em;padding:10px;">下载图片</button>
+        <button id="close-poster-btn" class="outline-btn" type="button" style="min-height:44px;">合上</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CN_NUMS = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾', '拾壹', '拾贰'];
+  var OPT_NUMS = ['一', '二', '三', '四'];
+
+  /* ==================== 十二幕单维纯净情境（等长、等体面、零圣人项、零回声剧透） ==================== */
+  /* 四维轴：E (+聚 / -独) | S (+实 / -远) | T (+理 / -情) | J (+序 / -变) */
+  var SCENES = [
+    {
+      id: 1, axis: 'E', stage: '卷一 · 启程', scene: 'dawn', title: '远行前夜',
+      atmo: '秋风穿过小院，油灯微晃。行囊早已打点妥当，离天亮还有几个时辰。',
+      body: '明日就要离乡赴远途，今夜这一段空闲，你更想怎么度过？',
+      voice: { speaker: '同乡旧友', line: '“前街酒肆还亮着灯，几个熟人正凑着给你饯行，来坐坐吗？”' },
+      options: [
+        { key: 'A', val: 2, text: '过去和大家痛快聊上一场，热热闹闹道完别，明日上路心里更踏实。',
+          beat: '你披衣推门，前街灯火与人声迎面涌来。', tag: '远行前夜赴席与众人道别' },
+        { key: 'B', val: 1, text: '去坐半个时辰，和熟人碰几杯茶酒，聊完近况再回来歇息。',
+          beat: '你在热闹里坐了半晌，起身辞别归院。', tag: '远行前夜小坐叙旧再归院' },
+        { key: 'C', val: -1, text: '婉拒热闹酒局，只邀最熟的一位朋友在院里泡茶轻声聊聊。',
+          beat: '院中茶烟淡淡，两人隔灯低语。', tag: '远行前夜独邀一友院中清谈' },
+        { key: 'D', val: -2, text: '谢绝饯行，关上门在灯下安静待着，自己理一理思绪再睡。',
+          beat: '你轻轻掩上木门，屋里只剩灯花微响。', tag: '远行前夜闭门独处静心' }
+      ]
+    },
+    {
+      id: 2, axis: 'S', stage: '卷一 · 启程', scene: 'dawn', title: '初看舆图',
+      atmo: '你刚抵一座从未到过的大城，客栈案上摊着一卷新绘的城坊舆图。',
+      body: '手头暂无急事，你低头展开这卷陌生舆图时，目光最先停在哪里？',
+      voice: { speaker: '客栈掌柜', line: '“客官头一回来吧？城里什么都标在图上了，您想先看哪一头？”' },
+      options: [
+        { key: 'A', val: 2, text: '先细看客栈周边的街巷、集市、水井和脚程，把眼下摸得着的实处弄清。',
+          beat: '你的指尖顺着近处几条街巷慢慢划过。', tag: '初入大城先核近处街巷实处' },
+        { key: 'B', val: 1, text: '顺着几条主干道把城门、官署和茶肆的位置对一遍，记个扎实坐标。',
+          beat: '你在心里记下几处显眼的地标。', tag: '初入大城先记主道地标' },
+        { key: 'C', val: -1, text: '先退开半步看全城的山川走向与坊市分区，心里先立起一个整体轮廓。',
+          beat: '你的目光掠过整幅水脉与坊郭格局。', tag: '初入大城先观全城整体轮廓' },
+        { key: 'D', val: -2, text: '不太细究具体路名，反倒被几处古怪地名与水系勾起兴致，边看边琢磨城里风物。',
+          beat: '你盯着图上几处旧地名，思绪飘向城外烟水。', tag: '初入大城由地名水系生发遐想' }
+      ]
+    },
+    {
+      id: 3, axis: 'T', stage: '卷一 · 启程', scene: 'rain', title: '分银之争',
+      atmo: '驿站外细雨绵绵，桌上摆着一袋共得的酬银。两位同行伙伴起了分歧。',
+      body: '甲出力最多，主张按当初约定的工分结算；乙途中染病耽搁了几日，但家中正等米下锅。两人请你定夺。',
+      voice: { speaker: '同行伙伴', line: '“这袋银子摆在这儿，你一向让人服气，你说该怎么分？”' },
+      options: [
+        { key: 'A', val: 2, text: '严格按当初约定的工分结算——账目与契约不能混进私情，不然往后谁也无法共事。',
+          beat: '银子按原约分成两堆，账面清清楚楚。', tag: '分银之时坚持按原约工分结算' },
+        { key: 'B', val: 1, text: '公账仍按原约分清，至于乙的难处，留给大伙散场后各自随心接济。',
+          beat: '公账落定，众人各自收起银两。', tag: '分银之时先守公账再留私情余地' },
+        { key: 'C', val: -1, text: '先请甲体谅乙并非偷懒，从公账里略微匀出一小份，先帮乙解燃眉之急。',
+          beat: '几句商量过后，屋里的紧绷渐渐松了下来。', tag: '分银之时劝和微调先解同伴之急' },
+        { key: 'D', val: -2, text: '结伴远行本就是互相托底，乙既因病落单，这一回按人头平分，稳住人心最要紧。',
+          beat: '银袋分成等份，窗外雨声似乎轻了些。', tag: '分银之时重同行托底主张平分' }
+      ]
+    },
+    {
+      id: 4, axis: 'J', stage: '卷一 · 启程', scene: 'rain', title: '骤雨阻途',
+      atmo: '午后山雨骤至，官道泥泞。你已托驿卒提前给明日的东家捎信改约，并无失信之虞。',
+      body: '马车稳稳停在半途小镇，多出半日空闲。此刻你更习惯怎么做？',
+      voice: { speaker: '车夫', line: '“信已经捎过去了，咱们明早不赶时间。客官您看接下来怎么安排？”' },
+      options: [
+        { key: 'A', val: 2, text: '趁现在把明后两日的路线、落脚点和时辰重新排一遍，列清楚心里才安稳。',
+          beat: '你摊开行程单，逐条写下新的时辰。', tag: '骤雨阻途后立刻重排明后行程' },
+        { key: 'B', val: 1, text: '先定好今晚住处和明早最晚动身的时刻，大框稳住后其余不管。',
+          beat: '敲定明早启程时辰，你合上了账本。', tag: '骤雨阻途时先定核心节点再歇息' },
+        { key: 'C', val: -1, text: '不必现在就写死，先找间热茶馆歇脚，等傍晚看雨势再决定明早怎么走。',
+          beat: '你寻了张临窗木桌，听雨喝茶。', tag: '骤雨阻途时暂不写死待雨势再定' },
+        { key: 'D', val: -2, text: '索性不排了，借这难得的半日空档撑伞去镇上随便转转，走到哪算哪。',
+          beat: '你撑起油纸伞，拐进了湿漉漉的青石巷。', tag: '骤雨阻途后随性撑伞漫游小镇' }
+      ]
+    },
+    {
+      id: 5, axis: 'E', stage: '卷二 · 入世', scene: 'court', title: '功成酒局',
+      atmo: '一桩耗时半月的差事终于顺利交割。傍晚走出官署，几位同僚兴冲冲围过来约饭。',
+      body: '事已办妥、心情松快，你此刻最想怎么给自己“回血”？',
+      voice: { speaker: '同僚', line: '“忙了半个月总算过关，今晚去东街聚一桌，一起热闹热闹！”' },
+      options: [
+        { key: 'A', val: 2, text: '欣然同往，在一桌说笑里复盘这半月的趣事——和大家热闹一场最解乏。',
+          beat: '酒肆灯火通明，笑语声渐渐漫过长街。', tag: '功成之后乐于在热闹酒席里回血' },
+        { key: 'B', val: 1, text: '跟着去吃顿饭、碰几杯茶酒，凑个喜庆头，坐一阵便先告辞。',
+          beat: '席间碰过几杯，你趁夜色尚早起身离席。', tag: '功成之后小聚片刻便适时抽身' },
+        { key: 'C', val: -1, text: '道声辛苦便婉拒聚餐，和最合得来的一人顺路走一段，各自回家清静。',
+          beat: '长街微风拂面，两人边走边聊便到了岔路口。', tag: '功成之后婉拒大席只与一友同行' },
+        { key: 'D', val: -2, text: '直接推掉酒局，一个人回家洗把热水脸、点盏灯看书发呆，图个彻底清静。',
+          beat: '院门合上，四下静得只听见风过檐角。', tag: '功成之后推席独处以安静回血' }
+      ]
+    },
+    {
+      id: 6, axis: 'S', stage: '卷二 · 入世', scene: 'court', title: '前辈授艺',
+      atmo: '一位经验老到的前辈赏识你，愿抽出半日把看家本事倾囊相授。',
+      body: '案上摆着一摞实务卷宗，前辈问你想怎么开讲。哪种学法最对你的胃口？',
+      voice: { speaker: '老前辈', line: '“我这里既有几十年的实务细例，也有我自己归纳的几条总纲，你爱先听哪样？”' },
+      options: [
+        { key: 'A', val: 2, text: '直接拆开真实卷宗，一步步讲清具体怎么上手、哪些细节最容易出岔子。',
+          beat: '前辈翻开第一册案卷，逐行点出关键处。', tag: '求艺时偏好拆解具体实务细例' },
+        { key: 'B', val: 1, text: '先挑两三个典型事例看懂实操，有了手感再顺带听背后的门道。',
+          beat: '你先记下几个实例，边听边在纸上圈点。', tag: '求艺时习惯从典型实操入手' },
+        { key: 'C', val: -1, text: '先听前辈把底层的规律和框架讲透，再挑一两个事例印证理解。',
+          beat: '前辈寥寥几句点破脉络，你顺手记下总纲。', tag: '求艺时偏好先抓住底层规律框架' },
+        { key: 'D', val: -2, text: '更想听前辈讲讲背后的思路与取舍逻辑，具体招式等自己边用边悟更有意思。',
+          beat: '竹影落在案头，你若有所思地合上了笔记。', tag: '求艺时更重思路启发与举一反三' }
+      ]
+    },
+    {
+      id: 7, axis: 'T', stage: '卷二 · 入世', scene: 'rain', title: '署中裁员',
+      atmo: '官署精简人手，名单末尾只剩最后一个去留名额，两人都在你手下干了三年。',
+      body: '甲办事利落、从不出错，但家境宽裕、去留无碍；乙资质平庸、偶有小错，可一家老小全指着这份俸禄过活。由你定夺。',
+      voice: { speaker: '主簿', line: '“公文午后就要呈上去了。甲和乙，留哪一个，全凭你一句话。”' },
+      options: [
+        { key: 'A', val: 2, text: '留甲裁乙——公署办事以能者为先，留住最得力的人，才是对整摊差事负责。',
+          beat: '你提笔在甲的名字旁画了圈，公文折好封口。', tag: '署中裁员时坚持以事功效率留人' },
+        { key: 'B', val: 1, text: '公事上按实绩留甲，但提前帮乙写一封荐信，替他多寻一条谋生出路。',
+          beat: '名单既定，你又另抽一张纸写下荐书。', tag: '署中裁员时公事按绩私下留后路' },
+        { key: 'C', val: -1, text: '留乙裁甲——甲本事在身去哪都能立足，眼下先保住乙一家人的生计。',
+          beat: '你停笔片刻，最终把留任的记号落在乙名下。', tag: '署中裁员时权衡生计优先保住弱者' },
+        { key: 'D', val: -2, text: '实在不忍断了乙一家的活路，宁可往后自己多帮着分担兜底，也先留下乙。',
+          beat: '你合上名册，长长吁出一口气。', tag: '署中裁员时不忍断人生路愿自担兜底' }
+      ]
+    },
+    {
+      id: 8, axis: 'J', stage: '卷二 · 入世', scene: 'court', title: '十日差事',
+      atmo: '案头领下一桩限期十日的差事，做法你心里已有谱，只差落地交卷。',
+      body: '回想你以往最顺手、最出活的节奏，这十天你会怎么推进？',
+      voice: { speaker: '幕僚', line: '“十日后午时交卷，中间怎么排全由你做主，需要我怎么配合？”' },
+      options: [
+        { key: 'A', val: 2, text: '先拆到每一天该完成哪一环，提前两日收口核验——按表推进最踏实。',
+          beat: '你在纸上划出十格，把每日进度排得明明白白。', tag: '十日差事习惯拆到每日提前收口' },
+        { key: 'B', val: 1, text: '定好上、中、下三个关键节点，只要节点前能交差，中间松紧可以微调。',
+          beat: '三个红圈落在日历上，余下留出缓冲。', tag: '十日差事习惯抓关键节点留余量' },
+        { key: 'C', val: -1, text: '只盯住第十日的死线，平时看每天的精神和手气，顺手了就一口气多干点。',
+          beat: '你把期限记在心里，先挑顺手的一角开了工。', tag: '十日差事只盯终期随状态灵活推进' },
+        { key: 'D', val: -2, text: '前几日先多试几种写法和路子，最后几天集中收拢成形——一开始定死反而没劲。',
+          beat: '案头很快铺开了两三份不同的草稿。', tag: '十日差事习惯先多路试探再集中成形' }
+      ]
+    },
+    {
+      id: 9, axis: 'E', stage: '卷三 · 风波', scene: 'night', title: '茶楼闲话',
+      atmo: '秋夜微凉，有人告诉你城中茶楼正传着一段对你颇为不利的闲话，说得有鼻子有眼。',
+      body: '事情一时半会还查不清源头，心里闷得慌。此刻你最本能的排解方式是？',
+      voice: { speaker: '身边人', line: '“外头传得沸沸扬扬，您今晚打算怎么散散心？”' },
+      options: [
+        { key: 'A', val: 2, text: '约上两三个信得过的朋友吃顿热饭，把前因后果痛快聊开，说出来心里就松了。',
+          beat: '热茶上桌，几句推心置腹便驱散了大半寒意。', tag: '遇闲话困扰时借挚友畅谈排解' },
+        { key: 'B', val: 1, text: '找一位平时说话实在的熟人聊聊，听听旁观者怎么看，帮自己顺顺思路。',
+          beat: '听完旁观者的几句实话，你心里亮堂了些。', tag: '遇闲话困扰时找一熟人校准思路' },
+        { key: 'C', val: -1, text: '先自己安静消化一晚，等心里彻底捋顺了，明日再决定要不要跟人提起。',
+          beat: '你谢过对方好意，转身回屋独自静坐。', tag: '遇闲话困扰时先独自消化一晚' },
+        { key: 'D', val: -2, text: '谁也不想见，独自在院里走几圈或写几行字——这时候越有人宽慰越觉得吵。',
+          beat: '夜风吹过长廊，四周安静得只剩脚步声。', tag: '遇闲话困扰时避开人群独行静思' }
+      ]
+    },
+    {
+      id: 10, axis: 'S', stage: '卷三 · 风波', scene: 'night', title: '一纸密信',
+      atmo: '深夜门缝塞进一封无名字条，只有寥寥数语：“近日恐有变故，切莫轻信身边人。”',
+      body: '灯下反复看着这行字，既无落款也无实据。你的第一反应会顺着哪边往下查？',
+      voice: { speaker: '心腹', line: '“这字条来得蹊跷，也不知是好心提醒，还是有人故意搅局……”' },
+      options: [
+        { key: 'A', val: 2, text: '先看纸张墨迹、查门房进出记录与近几日账目——没见着确凿实证前不当真。',
+          beat: '你把字条凑近灯火，细细辨认纸纹与笔锋。', tag: '见无名密信先查纸墨账目等实证' },
+        { key: 'B', val: 1, text: '不动声色核对最近经手的几桩具体事务，看看有没有真正对不上的细节。',
+          beat: '你抽出了近三日的往来文书逐页翻看。', tag: '见无名密信先核近期实务细节' },
+        { key: 'C', val: -1, text: '先搁下字条本身，回忆最近哪些人和事之间隐约有些反常的苗头。',
+          beat: '你合上字条，在灯下静静过了一遍近来的人事。', tag: '见无名密信先回想人事反常苗头' },
+        { key: 'D', val: -2, text: '怎么送进来的倒在其次，心里先冒出几种可能的来龙去脉，顺着直觉把前后串联起来想。',
+          beat: '窗外更鼓轻响，几条可能的脉络在你心头浮现。', tag: '见无名密信顺直觉联想前后脉络' }
+      ]
+    },
+    {
+      id: 11, axis: 'T', stage: '卷三 · 风波', scene: 'autumn', title: '公堂驳议',
+      atmo: '细雨打湿长廊。一位与你相交多年的同道，因理念不合，今日当众逐条驳斥了你的方案。',
+      body: '散场后两人在无人的长廊迎面撞上，你心里最先冒出来的念头更接近哪一种？',
+      voice: { speaker: '昔日同道', line: '“今日堂上我是就事论事，若言语急了些，还望海涵。”' },
+      options: [
+        { key: 'A', val: 2, text: '脑子里还在复盘他那几条反驳——有道理的就吸收，站不住脚的下次拿数据驳回去。',
+          beat: '你点头致意，顺手把他的两条论据记进心里。', tag: '遇当众驳议只重论点对错不纠情绪' },
+        { key: 'B', val: 1, text: '公事上各自坚持本就正常，拱手一句“无妨”，转身照旧推进自己的方案。',
+          beat: '两人隔步拱手，各自朝长廊两头走去。', tag: '遇当众驳议公私分明坦然拱手' },
+        { key: 'C', val: -1, text: '明白他是在谈公事，但当着那么多人用那样生硬的口气，心里还是觉得别扭。',
+          beat: '你回了礼，转身时步子比平时慢了半拍。', tag: '遇当众驳议虽知公事仍觉语气伤人' },
+        { key: 'D', val: -2, text: '事的对错可以再商量，但忍不住在意：多年交情，怎么连提前私下通个气都不肯？',
+          beat: '细雨落进天井，你站在廊下停了片刻。', tag: '遇当众驳议更在意多年情分与默契' }
+      ]
+    },
+    {
+      id: 12, axis: 'J', stage: '卷三 · 风波', scene: 'autumn', title: '三日清闲',
+      atmo: '诸事告一段落，难得空出整整三日清闲，盘缠、体力与天气都恰到好处。',
+      body: '没有任何人催促，这三天你会怎么安排？',
+      voice: { speaker: '随从', line: '“难得清闲三天，您是想先订好去处，还是明早睡醒再看？”' },
+      options: [
+        { key: 'A', val: 2, text: '把住处、路线和想吃的馆子提前定妥，按着排好的单子从容走完最放松。',
+          beat: '三日行程落笔成单，你舒展眉眼收起笔墨。', tag: '三日清闲偏好提前定妥住行路线' },
+        { key: 'B', val: 1, text: '先订好落脚处和最想去的一处景致，其余时间留给当天再看。',
+          beat: '敲定落脚处后，其余半页纸留了白。', tag: '三日清闲只定落脚处与一处心仪地' },
+        { key: 'C', val: -1, text: '只定个大致方向，住哪吃啥走到哪算哪，不必提前把自己框住。',
+          beat: '你随手收拾了轻装，打算明日再定去向。', tag: '三日清闲只定大方向沿途随遇而安' },
+        { key: 'D', val: -2, text: '什么都不提前订，明早看天气和心情出门，半路想换地方随时掉头。',
+          beat: '行囊轻简，窗外风声正轻。', tag: '三日清闲不设日程全凭兴致而行' }
+      ]
+    }
+  ];
+
+  /* ==================== 16 型 × 32 位历史人物（全量史料勘误 + 来源层级 + 证据边界） ==================== */
+  var TYPES = {
+    INTJ: {
+      title: '冷峻谋局者',
+      axesLabel: '独 I · 远 N · 理 T · 序 J',
+      surface: '外人眼中的你沉静、清醒、少被情绪带偏，习惯比旁人早两步看到终局与退路。',
+      shadow: '你常靠提前推演一切来换取安全感，也容易因为过早看清利害而对人群保持克制，很少轻易让人走进心里。',
+      tags: ['终局思维', '冷静布局', '精神独立', '早留退路'],
+      M: {
+        figure: '张良', era: '西汉 · 留侯',
+        tier: '正史本传',
+        oneliner: '运筹帷幄之中，却懂得在功成名就前把脚步抽离权场。',
+        source: '《史记·留侯世家》载其极少亲身冲阵，却在鸿门宴、下邑画策、请商山四皓助保太子等关键处定局，功成后托辞辟谷淡出朝争。',
+        inference: '不恋喧嚣（独 I）、专看大势终局（远 N）、冷静权衡利害（理 T）、谋定而后动且早留退路（序 J）。',
+        caveat: '史书亦载其早年博浪沙椎击秦皇，少年血性一面常被晚年谋圣形象遮盖。'
+      },
+      F: {
+        figure: '冯太后', era: '北魏 · 文明太后',
+        tier: '正史列传',
+        oneliner: '隐忍而深谋，认准了长远格局，便以制度重塑一代气象。',
+        source: '《魏书·皇后传》称其“多智略，善决断”，两度临朝，主导均田制、三长制与俸禄制改革，并力推汉化，为孝文帝改制奠基。',
+        inference: '隐忍沉静（独 I）、着眼王朝长远格局（远 N）、决断冷峻讲求实效（理 T）、极强制度构建力（序 J）。',
+        caveat: '正史亦记其执政手段严酷、诛杀政敌毫不手软，帝王术本身不能简单等同于温和理性。'
+      }
+    },
+    INTP: {
+      title: '清冷解构者',
+      axesLabel: '独 I · 远 N · 理 T · 变 P',
+      surface: '你思维通透、自带抽离感，不爱随大流，常能用一句轻描淡写的话戳破表象。',
+      shadow: '你习惯把“看透了、无所谓”当作护身符，脑子里推演过许多念头，有时却因懒得应付琐碎流程而迟迟不愿下场。',
+      tags: ['独立思辨', '解构常规', '清醒通透', '厌恶束缚'],
+      M: {
+        figure: '庄子', era: '战国 · 漆园吏',
+        tier: '正史本传',
+        oneliner: '世人争得头破血流的名利尺规，你一眼就能拆穿它的荒诞。',
+        source: '《史记·老子韩非列传》载楚威王厚币聘其为相，庄子以“宁游戏污渎之中自快”辞绝；传世《庄子》以寓言反复解构世俗是非。',
+        inference: '拒入官场人群（独 I）、善抽象哲思隐喻（远 N）、重逻辑拆解（理 T）、反感固定规训（变 P）。',
+        caveat: '《庄子》外杂篇多出后学之手，传世形象融合了学派共同思想。'
+      },
+      F: {
+        figure: '谢道韫', era: '东晋 · 才女',
+        tier: '正史列传',
+        oneliner: '清冷独立、才思敏捷，既有抽离尘俗的眼光，也有临危不乱的定力。',
+        source: '《晋书·列女传》载其幼年以“未若柳絮因风起”对雪，曾设青绫步障代小叔王献之清谈解围，孙恩之乱时抽刃杀敌后仍镇定对答。',
+        inference: '神情散朗自守（独 I）、善隐喻与清谈思辨（远 N）、危难中高度冷静（理 T）、不被俗常框死（变 P）。',
+        caveat: '正史传记篇幅极短，仅凭数则轶事所作映射侧重其才思与定力象征。'
+      }
+    },
+    ENTJ: {
+      title: '宏图定鼎者',
+      axesLabel: '聚 E · 远 N · 理 T · 序 J',
+      surface: '你目标感鲜明，习惯定规矩、聚资源、推大事，旁人很容易跟着你的节奏走。',
+      shadow: '你越往高处走越难容忍低效与拖沓，有时会不自觉用自己的高标准压得身边人喘不过气。',
+      tags: ['宏大蓝图', '果断执行', '统御全局', '制度驱动'],
+      M: {
+        figure: '嬴政', era: '秦代 · 秦始皇',
+        tier: '正史本传',
+        oneliner: '你不甘于适应旧秩序，更想亲手把混乱的世界重排成清晰骨架。',
+        source: '《史记·秦始皇本纪》载其十年兼并六国，随即推行郡县制、书同文、车同轨、统一度量衡，奠定后世大一统制度基础。',
+        inference: '立于朝局中心主导变革（聚 E）、宏大长远蓝图（远 N）、效率与结果优先（理 T）、极致制度标准化（序 J）。',
+        caveat: '本纪亦载其晚年多疑严苛、求仙独断，帝王权力位置不等同于日常外向社交。'
+      },
+      F: {
+        figure: '武则天', era: '武周 · 女皇',
+        tier: '正史本传',
+        oneliner: '野心坦荡、眼光长远，既敢打破天花板，也懂得用制度聚拢天下干臣。',
+        source: '《旧唐书·则天皇后本纪》载其改唐为周，广开科举、置铜匦纳谏，先后任用狄仁杰、姚崇等干臣，维系开元前夕人才梯队。',
+        inference: '擅驾驭朝堂群体（聚 E）、破格野心与视野（远 N）、以才干实绩论人（理 T）、严密掌控官僚秩序（序 J）。',
+        caveat: '执政前期重用酷吏亦见于本纪，史家评价向来功过并陈。'
+      }
+    },
+    ENTP: {
+      title: '纵横破局者',
+      axesLabel: '聚 E · 远 N · 理 T · 变 P',
+      surface: '你反应极快、思维跳脱，越是看似无解的死局越能激发兴致，擅长在交锋里另辟蹊径。',
+      shadow: '你享受打破套路的新鲜感，却容易对漫长重复的收尾失去耐心；锋芒能赢下辩论，有时也会刺伤在意你的人。',
+      tags: ['思维跳脱', '破格奇谋', '善辩驭变', '不拘一格'],
+      M: {
+        figure: '曹操', era: '东汉末 · 魏武帝',
+        tier: '裴注/史籍',
+        oneliner: '不拘一格用奇才，越是乱局越能在变数里打出神来之笔。',
+        source: '《三国志·武帝纪》及裴松之注引《魏书》载其三发求贤令主张“唯才是举”，官渡之战奇袭乌巢以少胜多，又好与建安文士赋诗论辩。',
+        inference: '广纳文武思想交锋（聚 E）、眼光跳出士族旧局（远 N）、高度实用理性（理 T）、用兵行事随机应变（变 P）。',
+        caveat: '曹操兴屯田、严军法亦具极强秩序面（J），此处取其破格应变之象。'
+      },
+      F: {
+        figure: '柳如是', era: '明末清初 · 河东君',
+        tier: '诗文/考证',
+        oneliner: '清醒犀利、敢想敢闯，不肯待在别人画好的格子里，偏要活出自己的声势。',
+        source: '明末诗文集及陈寅恪《柳如是别传》考证载其出身江南名妓，常着儒服与复社名士纵论诗文时局，主动择嫁钱谦益并在国变时力主抗节。',
+        inference: '主动步入名士社交圈（聚 E）、胸怀时局与才情（远 N）、择偶立身清醒果断（理 T）、公然打破身份成规（变 P）。',
+        caveat: '正史无本传，其生平主要据明清笔记与近人考证文献重构。'
+      }
+    },
+    INFJ: {
+      title: '孤灯守道者',
+      axesLabel: '独 I · 远 N · 情 F · 序 J',
+      surface: '你温和克制却极有内核，看人敏锐、心怀远景，哪怕独自走一段长路也不肯丢掉原则。',
+      shadow: '你习惯把理想和责任默默扛在肩上，对别人宽容、对自己极严；一旦现实与内心道义落差太大，内耗比谁都深。',
+      tags: ['内心笃定', '洞察人心', '守礼自持', '理想驱动'],
+      M: {
+        figure: '屈原', era: '战国 · 三闾大夫',
+        tier: '正史本传',
+        oneliner: '心里点着一盏不灭的孤灯，宁可独行泽畔，也不肯向浑浊的妥协低头。',
+        source: '《史记·屈原贾生列传》载其主张变法遭谗见疏，独行泽畔、作《离骚》托香草美人明志，不肯同流合污，终抱石投汨罗。',
+        inference: '举世皆浊我独清（独 I）、执着于崇高理想与象征（远 N）、深切悲悯家国（情 F）、死守内心道德秩序（序 J）。',
+        caveat: '《离骚》强烈的情感抒发与政治抱负交织，亦带有鲜明诗人气质。'
+      },
+      F: {
+        figure: '班婕妤', era: '西汉 · 孝成班婕妤',
+        tier: '正史列传',
+        oneliner: '身处喧嚣荣宠却始终清醒自守，把原则刻进骨子里，退守一步亦不失风骨。',
+        source: '《汉书·外戚传》载汉成帝欲与同辇，她以古礼婉辞；遭赵飞燕诬陷时从容对答“修正尚未蒙福，为邪欲以何望”，后自请退居东宫作《自悼赋》。',
+        inference: '荣宠中保持抽离独守（独 I）、以历史镜鉴看清隐患（远 N）、赋中流露深沉共情与哀思（情 F）、一生依礼自持（序 J）。',
+        caveat: '《自悼赋》亦可见深宫处境的无奈，退居东宫既是自守也是避祸之策。'
+      }
+    },
+    INFP: {
+      title: '守心避世客',
+      axesLabel: '独 I · 远 N · 情 F · 变 P',
+      surface: '你温柔敏感、极重精神共鸣，不在乎世俗攀比，只在乎日子有没有活成自己顺心的模样。',
+      shadow: '你对虚假和功利有天然的生理排斥，心里藏着很深的细腻与执念；一旦被迫违心迎合，精力会消耗得极快。',
+      tags: ['忠于内心', '精神丰盈', '厌恶虚伪', '自由赤诚'],
+      M: {
+        figure: '陶渊明', era: '东晋南朝 · 五柳先生',
+        tier: '正史本传',
+        oneliner: '你不是做不到世俗的圆滑，只是不肯拿灵魂的舒展去换那五斗米。',
+        source: '《宋书·隐逸传》载其任彭泽令八十余日，因不愿“为五斗米折腰向乡里小人”挂印归田（《晋书》《南史》作“小儿”），以诗酒田园安顿余生。',
+        inference: '避世归隐（独 I）、在田园中构筑桃花源意象（远 N）、重内心真情与尊严（情 F）、不愿受官场规矩拘束（变 P）。',
+        caveat: '其诗亦有“猛志逸四海”的金刚怒目一面，并非单纯淡泊。'
+      },
+      F: {
+        figure: '李清照', era: '两宋之际 · 易安居士',
+        tier: '诗文/笔记',
+        oneliner: '爱恨分明、细腻敏锐，无论盛年明媚还是晚境颠沛，始终用真心活得极其鲜活。',
+        source: '传世《漱玉词》《金石录后序》及宋人笔记载其早年与赵明诚赌书泼茶、校勘金石，南渡后遇人不淑即宁受囹圄亦决然和离，词作直抒胸臆。',
+        inference: '沉浸细腻精神世界（独 I）、善以词境寄托深远哀乐（远 N）、极度重情与真我（情 F）、敢于打破世俗妥协（变 P）。',
+        caveat: '《宋史》无本传，其生平主要依托自述《金石录后序》与宋人笔记。'
+      }
+    },
+    ENFJ: {
+      title: '明灯聚众者',
+      axesLabel: '聚 E · 远 N · 情 F · 序 J',
+      surface: '你自带感染力与担当，总能看见众人的难处，也擅长把分散的人心拧成一股向前的力。',
+      shadow: '你习惯先照顾大局和别人的期待，把焦虑藏在微笑背后；有时候背负得太重，忘了自己也可以歇一歇。',
+      tags: ['凝聚人心', '担当大义', '温润有威', '以德服众'],
+      M: {
+        figure: '范仲淹', era: '北宋 · 范文正公',
+        tier: '正史本传',
+        oneliner: '你心里装着比自己更大的远方，既肯为人撑伞，也懂得用章法护住众人。',
+        source: '《宋史·范仲淹传》载其主持庆历新政、兴办州学、设立义庄赡养宗族；《岳阳楼记》以“先天下之忧而忧”传世。',
+        inference: '乐于提携士林后进（聚 E）、胸怀长远社会理想（远 N）、极深苍生共情（情 F）、善用义庄与新政立规（序 J）。',
+        caveat: '庆历新政因触动既得利益而速败，史家亦评其举措偏急。'
+      },
+      F: {
+        figure: '上官婉儿', era: '武周至中宗朝 · 昭容',
+        tier: '正史本传',
+        oneliner: '八面玲珑却不失风雅，既能周旋于复杂局势，也懂得以才情聚合四方俊彦。',
+        source: '《旧唐书·后妃传》载其十四岁即掌宫中制诰，中宗朝主持品评朝臣诗文、扩充修文馆学士，一时文坛风气多由其牵引。',
+        inference: '擅聚合文士与维系多方关系（聚 E）、敏锐把握风气趋势（远 N）、深谙人情冷暖与审美共鸣（情 F）、长期稳妥执掌文书秩序（序 J）。',
+        caveat: '正史亦载其深卷宫廷政争、依附权势，其人际手腕兼具政治生存色彩。'
+      }
+    },
+    ENFP: {
+      title: '人间漫游者',
+      axesLabel: '聚 E · 远 N · 情 F · 变 P',
+      surface: '你热忱、鲜活、想象力丰沛，无论境遇高低总能找到乐趣，也容易用乐观感染身边人。',
+      shadow: '你害怕被一成不变的日子困死，常在热情奔涌和突如其来的抽离之间摆荡，看似大大咧咧，其实极其重情。',
+      tags: ['赤诚热忱', '跨界灵气', '豁达通透', '不被定义'],
+      M: {
+        figure: '苏轼', era: '北宋 · 东坡居士',
+        tier: '正史与诗文',
+        oneliner: '命运把你贬到天涯海角，你反手就能把苦日子酿成让后人羡慕的烟火与诗。',
+        source: '《宋史·苏轼传》载其屡遭贬谪黄州、惠州、儋州仍兴修水利、施医济民；传世诗文与笔记更录其“一蓑烟雨任平生”与饮食风物之趣。',
+        inference: '一生挚友满天下（聚 E）、精神格局豁达超迈（远 N）、悲悯百姓又深情重义（情 F）、随遇而安不受境遇锁死（变 P）。',
+        caveat: '苏轼在朝堂政论中亦具犀利辩才，远不止“乐天漫游”一面。'
+      },
+      F: {
+        figure: '卓文君', era: '西汉 · 临邛才女',
+        tier: '正史本传',
+        oneliner: '敢爱敢追、不惧世俗眼光，认准了心动与自由，便有魄力亲手改写人生剧本。',
+        source: '《史记·司马相如列传》载司马相如“以琴心挑之”，文君夜奔相从，归家贫寒后坦然当垆卖酒，终促父亲分财资助（《凤求凰》曲名出于后世诗集）。',
+        inference: '当垆卖酒坦然面对市井人群（聚 E）、敢想常人不敢想的人生（远 N）、纯粹追随心意与真情（情 F）、打破礼教与门第束缚（变 P）。',
+        caveat: '《史记》仅录其夜奔与当垆两事，“白头吟”等诗作多出后世附会。'
+      }
+    },
+    ISTJ: {
+      title: '磐石持重者',
+      axesLabel: '独 I · 实 S · 理 T · 序 J',
+      surface: '你稳重、靠谱、说到做到，不爱画大饼，习惯把每一件事扎扎实实落到实处。',
+      shadow: '你极度看重信用与分寸，宁可自己默默多扛一点也不愿添乱，有时却会因为对规矩太较真而活得略紧绷。',
+      tags: ['重诺守信', '务实严谨', '一丝不苟', '稳如磐石'],
+      M: {
+        figure: '司马光', era: '北宋 · 温国公',
+        tier: '正史本传',
+        oneliner: '十九年如一日打磨一卷青史，别人追逐风口，你只信经得起核验的实据与章法。',
+        source: '《宋史·司马光传》载其退居洛阳独乐园，历时十九年主持编纂《资治通鉴》并附《考异》逐条核实史料，一生恪守礼法、严谨自持。',
+        inference: '安于独乐园静室治学（独 I）、逐条考证史实不尚空谈（实 S）、重原则与法度（理 T）、十九年如一日按序推进（序 J）。',
+        caveat: '其元祐更化全盘废除新法，史家亦评其偏于守旧执拗。'
+      },
+      F: {
+        figure: '班昭', era: '东汉 · 曹大家',
+        tier: '正史列传',
+        oneliner: '沉静博学、功力深厚，甘坐冷板凳把前人未竟的大业一丝不苟地收束圆满。',
+        source: '《后汉书·列女传》载兄长班固卒后，汉和帝诏班昭入东观藏书阁续成《汉书》八表及《天文志》，并多次受诏入宫教授皇后贵人。',
+        inference: '甘坐东观冷板凳著书（独 I）、精研典籍表志实据（实 S）、逻辑谨严治学有据（理 T）、极强耐力与收口秩序（序 J）。',
+        caveat: '其所作《女诫》亦反映东汉礼教规范，需放在时代语境下理解。'
+      }
+    },
+    ISFJ: {
+      title: '静水护持者',
+      axesLabel: '独 I · 实 S · 情 F · 序 J',
+      surface: '你谦和细心、不争虚名，总是在别人没注意到的地方默默托底，让人待在你身边格外安心。',
+      shadow: '你太习惯替别人着想、维护大局体面，哪怕自己受了委屈也往往往肚里咽，很少主动开口提要求。',
+      tags: ['温柔托底', '细心务实', '谦退不争', '外柔内刚'],
+      M: {
+        figure: '卫青', era: '西汉 · 大将军',
+        tier: '正史本传',
+        oneliner: '战功赫赫却始终谦退温和，不争风头、不结私党，只踏踏实实守住该守的人与事。',
+        source: '《史记·卫将军骠骑列传》载其七击匈奴、收复河套，位极人臣却“以和柔自媚于上”，对士卒有恩，遭李敢击伤亦隐忍不发。',
+        inference: '低调内敛不喜张扬（独 I）、行军布阵稳扎稳打（实 S）、体恤士卒与同僚（情 F）、严守礼法与分寸（序 J）。',
+        caveat: '正史所记谦退亦包含汉武帝朝外戚生存的政治智慧。'
+      },
+      F: {
+        figure: '长孙皇后', era: '初唐 · 文德皇后',
+        tier: '正史本传',
+        oneliner: '温润清醒、细水长流，不慕浮华权势，却总能在关键时刻用柔和稳住最紧绷的局面。',
+        source: '《旧唐书·后妃传》载其贞观年间屡次婉言化解唐太宗对魏征的震怒，力阻外戚掌权，生活节俭，临终仍叮嘱薄葬与纳谏。',
+        inference: '克己安静不慕喧嚣（独 I）、关注日常用度与实务细节（实 S）、体谅臣工善以柔化刚（情 F）、极重家法与礼度（序 J）。',
+        caveat: '后妃传记天然带有史家典范书写色彩，未必尽显个人日常性情。'
+      }
+    },
+    ESTJ: {
+      title: '铁腕治世者',
+      axesLabel: '聚 E · 实 S · 理 T · 序 J',
+      surface: '你干练果决、极讲落地效率，最看不得空谈误事，只要交到你手里就能推进到底。',
+      shadow: '你习惯把责任一肩扛起，用强执行力把混乱压成秩序；有时步子迈得太硬，容易让跟不上节奏的人觉得吃力。',
+      tags: ['强力落地', '务实高效', '奖惩分明', '扛事不推'],
+      M: {
+        figure: '张居正', era: '明代 · 隆庆万历首辅',
+        tier: '正史本传',
+        oneliner: '不听虚词、只看实效，敢用最硬的考核把一盘散沙推回正轨。',
+        source: '《明史·张居正传》载其于隆庆六年任首辅至万历十年，推行考成法严核官吏实绩，并在全国推广一条鞭法整理赋税，促成万历初年库藏充盈。',
+        inference: '主动统领百官推行政令（聚 E）、紧盯赋税实绩不务虚谈（实 S）、奖惩分明讲求效率（理 T）、以考成法立严密秩序（序 J）。',
+        caveat: '一条鞭法源于地方长期实践积累，张居正之功在强力统筹推广；本传亦记其专权与身后遭清算。'
+      },
+      F: {
+        figure: '萧太后', era: '辽代 · 承天太后萧绰',
+        tier: '正史本传',
+        oneliner: '干练果断、赏罚分明，既能稳住朝堂实务，也敢亲临一线把大局攥在手里。',
+        source: '《辽史·后妃传》载其幼主即位后摄政二十七年，重用韩德让整顿吏治、劝课农桑、严明军纪，并亲率大军南下促成澶渊之盟。',
+        inference: '亲临朝堂与军前统御众人（聚 E）、紧抓农桑军政实务（实 S）、赏罚公允不避亲贵（理 T）、二十余年稳固纲纪（序 J）。',
+        caveat: '史书对其军政果决着墨甚多，个人私下情感记载相对较少。'
+      }
+    },
+    ESFJ: {
+      title: '厚德聚义者',
+      axesLabel: '聚 E · 实 S · 情 F · 序 J',
+      surface: '你热忱周到、极重人情与体面，懂得照顾每个人的感受，是大家遇到难事最先想到的人。',
+      shadow: '你很在意周围人的评价与关系和谐，常常为了不让别人失望而委屈自己，把维系体面的担子扛在肩上。',
+      tags: ['重情重义', '周到暖心', '聚拢人心', '踏实可靠'],
+      M: {
+        figure: '刘备', era: '三国 · 蜀汉昭烈帝',
+        tier: '正史本传',
+        oneliner: '未必一开始手里牌最好，但你用真诚与厚道攒下的人心，就是最硬的底牌。',
+        source: '《三国志·先主传》载其“喜怒不形于色，好交结豪侠”，颠沛半生仍得关羽、张飞、赵云与诸葛亮死心追随，南渡江陵时亦携十余万百姓同行。',
+        inference: '善广交豪杰聚合人心（聚 E）、从具体人情与民生处着力（实 S）、以仁厚宽和服众（情 F）、重名分礼仪与长期经营（序 J）。',
+        caveat: '陈寿评其兼具“弘毅宽厚”与“机权干略”，并非单纯老好人。'
+      },
+      F: {
+        figure: '马皇后', era: '明初 · 孝慈高皇后',
+        tier: '正史本传',
+        oneliner: '接地气、护短又讲分寸，既能管好一大家子实务，也能用温厚劝住最冲动的人。',
+        source: '《明史·后妃传》载其早年与朱元璋共患难，入主中宫后仍勤俭持家、亲理内务，多次以情理劝谏护下无辜功臣与士人。',
+        inference: '周到体恤身边众人（聚 E）、亲理家政极度接地气（实 S）、心怀慈厚屡护臣民（情 F）、治家井井有条守分寸（序 J）。',
+        caveat: '正史后妃传对贤后多有美饰，此处取其务实温厚之象。'
+      }
+    },
+    ISTP: {
+      title: '孤锋破阵者',
+      axesLabel: '独 I · 实 S · 理 T · 变 P',
+      surface: '你话不多、动手极快，不爱听冗长说教，遇到棘手状况最擅长冷静拆解、一击破局。',
+      shadow: '你极度珍视个人空间与实战掌控感，对虚头巴脑的客套和死板流程毫无耐心，习惯自己扛事、不轻易示弱。',
+      tags: ['冷静实战', '话少手狠', '临场直觉', '厌恶繁文'],
+      M: {
+        figure: '霍去病', era: '西汉 · 冠军侯',
+        tier: '正史本传',
+        oneliner: '别人还在案头背旧兵法，你已经靠对地形与战机的直觉，亲手打出了新局。',
+        source: '《史记·卫将军骠骑列传》载其“少言不泄”，元朔六年率八百轻骑首战告捷，元狩二年两征河西，元狩四年率五万骑出塞封狼居胥，尝言“顾方略何如耳，不至学古兵法”。',
+        inference: '少言寡语不善寒暄（独 I）、极敏锐的地形战机感知（实 S）、直指结果不被情绪左右（理 T）、拒绝死背古法临机奇袭（变 P）。',
+        caveat: '本传亦载其生活奢靡、射杀李敢、不甚体恤士卒，绝非完美少年模板。'
+      },
+      F: {
+        figure: '秦良玉', era: '明末 · 忠贞侯',
+        tier: '正史本传',
+        oneliner: '不靠空谈博名，凭一身骑射实功与临阵胆智，硬生生在乱世里立住自己的旗帜。',
+        source: '《明史·秦良玉传》载其“饶胆智，善骑射”，代夫统领白杆兵，播州之役先破七寨，崇祯年间数次勤王护蜀，并绘全川形势图献策守关。',
+        inference: '沉静自持不尚虚浮（独 I）、精熟地形骑射实战（实 S）、驭下严峻只论军纪实绩（理 T）、因地制宜创练白杆兵（变 P）。',
+        caveat: '正史亦载其“驭下严峻，戎伍肃然”，治军一面颇具纪律感。'
+      }
+    },
+    ISFP: {
+      title: '素心感知者',
+      axesLabel: '独 I · 实 S · 情 F · 变 P',
+      surface: '你安静温和、审美敏锐，极易被一缕光、一阵风或一句真诚的话打动，不爱与人争抢。',
+      shadow: '你用平和把锋芒和委屈藏得很深，不愿当面起冲突，可一旦触碰心里最在意的美感或底线，转身走得比谁都安静。',
+      tags: ['审美敏锐', '温和自适', '感受当下', '宁静致远'],
+      M: {
+        figure: '王维', era: '盛唐 · 诗佛',
+        tier: '正史与诗文',
+        oneliner: '你眼里有别人匆匆走过时看不见的山色与微光，安静待在当下便自有天地。',
+        source: '《旧唐书·王维传》载其工诗善画、精于音律，天宝年间得宋之问蓝田辋川别业，常与裴迪浮舟往来，弹琴赋诗、寄情山水。',
+        inference: '喜清静少争逐（独 I）、对声色光影极度敏锐（实 S）、温润细腻富含诗意（情 F）、半官半隐随性自适（变 P）。',
+        caveat: '本传亦载其安史之乱陷贼受伪职之痛，人生并非始终无尘。'
+      },
+      F: {
+        figure: '蔡文姬', era: '东汉末 · 蔡琰',
+        tier: '正史列传',
+        oneliner: '感官与心弦极度通透，即便历经风霜，仍能把真切感受化作打动千年的琴音与诗句。',
+        source: '《后汉书·列女传》载其“博学有才辩，又妙于音律”，传世《悲愤诗》以极白描而真挚的感官细节写尽乱世离合，归汉后默写先父藏书四百余篇。',
+        inference: '内敛深沉（独 I）、精于音律与具象细节感受（实 S）、情感真挚浓烈（情 F）、在流离变故中以艺术安顿心绪（变 P）。',
+        caveat: '乱世被掳与再嫁系时代悲剧而非主动选择，此处重其音律感知与真情表达。'
+      }
+    },
+    ESTP: {
+      title: '烈风破浪者',
+      axesLabel: '聚 E · 实 S · 理 T · 变 P',
+      surface: '你精力充沛、胆大心快，信奉“干了再说”，越是高压瞬变的现场越能打出漂亮一仗。',
+      shadow: '你活在滚烫的当下，享受掌控瞬间的痛快，却容易低估暗处的慢变量，也懒得在冗长拉锯战里磨耐性。',
+      tags: ['当机立断', '胆气过人', '现场掌控', '快意破局'],
+      M: {
+        figure: '孙策', era: '东汉末 · 小霸王',
+        tier: '正史本传',
+        oneliner: '意气风发、出手如电，手里只有千余残兵也敢渡江席卷一方天地。',
+        source: '《三国志·孙破虏讨逆传》载其“美姿颜，好笑语，性阔达听受，善于用人”，以千余兵渡江转斗，数年间平定江东；郭嘉评其“轻而无备”。',
+        inference: '好笑语善聚英豪（聚 E）、极强实战行动与当下胆略（实 S）、用人决断果敢（理 T）、顺势突击不拘常理（变 P）。',
+        caveat: '正因其轻敌无备而年仅二十六岁遇刺身亡，正是快意风格的双刃剑。'
+      },
+      F: {
+        figure: '冼夫人', era: '梁陈隋 · 谯国夫人',
+        tier: '正史列传',
+        oneliner: '敢披甲上阵、也懂审时度势，在三朝更迭的乱局里凭硬实力护住一方安宁。',
+        source: '《隋书·列女传》载其幼贤明、多筹略，能行军用师，历梁、陈、隋三朝，多次披甲乘马平定岭南叛乱，以“唯用一好心”安定百越。',
+        inference: '驰骋一线统率诸部（聚 E）、紧盯岭南局势与实利（实 S）、赏罚严明不徇私亲（理 T）、三朝易代皆能顺势破局（变 P）。',
+        caveat: '史书亦赞其宽政爱民与长远眼光，实属智勇兼备之统帅。'
+      }
+    },
+    ESFP: {
+      title: '人间尽兴客',
+      axesLabel: '聚 E · 实 S · 情 F · 变 P',
+      surface: '你鲜活、热烈、懂生活，天生自带让人松弛下来的磁场，最懂得把当下过出滋味。',
+      shadow: '你用笑声和洒脱招待世界，把沉重和落寞藏在散场之后；最怕被沉闷规矩困住，也不愿违心讨好无趣的人。',
+      tags: ['鲜活尽兴', '感官丰沛', '率真重情', '自带磁场'],
+      M: {
+        figure: '唐寅', era: '明代 · 唐伯虎',
+        tier: '正史与诗文',
+        oneliner: '看过繁华也尝过冷暖，转身仍能提笔卖画、对花饮酒，把苦乐都活成鲜活人间。',
+        source: '《明史·唐寅传》载其性颖利、与祝允明等纵酒放浪，科场受挫后游历名山、筑桃花坞卖画自适，察觉宁王朱宸濠异志后更佯狂使酒脱身。',
+        inference: '喜与友人纵酒交游（聚 E）、极敏锐的丹青感官与烟火气（实 S）、率真重情不装道学（情 F）、佯狂脱身随性不羁（变 P）。',
+        caveat: '《明史》本传亦记其晚年孤寂潦倒，并非民间戏说里的风流富贵才子。'
+      },
+      F: {
+        figure: '薛涛', era: '中唐 · 校书郎',
+        tier: '诗文/史籍',
+        oneliner: '明媚灵动、敢闯敢爱，凭一手才情与格调，活成了整座锦官城绕不开的风景。',
+        source: '《唐才子传》及元稹、白居易等中唐诗文载其以乐籍出身交游蜀中名士幕府，晚年隐居浣花溪自制深红“薛涛笺”，传世诗作近百首。',
+        inference: '长袖善舞交游名士（聚 E）、制笺赋诗极重当下美感（实 S）、爱憎真挚深情（情 F）、不被身世标签锁死（变 P）。',
+        caveat: '正史无本传，其生平依托中唐诗人与《唐才子传》等文献勾勒。'
+      }
+    }
+  };
+
+  /* ==================== 状态与本地存储 ==================== */
+  var SAVE_KEY = 'shiguan-guanxin-v3-save';
+  var SCHEMA_VERSION = 3;
+  var state = null;
+  var autoNextTimer = null;
+  var sealTimer = null;
+
+  function shuffleKeys() {
+    var arr = ['A', 'B', 'C', 'D'];
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function createSession(gender, theme) {
+    var orders = {};
+    SCENES.forEach(function (s) { orders[s.id] = shuffleKeys(); });
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      stage: 'intro', // intro | play | sealing | result
+      gender: gender || 'BOTH', // M | F | BOTH
+      index: 0,
+      picks: {}, // sceneId -> { key, val, text, beat, tag, axis }
+      transitioning: false,
+      orders: orders,
+      resultCode: null,
+      theme: theme || 'paper'
+    };
+  }
+
+  function saveSession() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (!p || p.schemaVersion !== SCHEMA_VERSION || !p.orders || !p.picks) return null;
+      p.transitioning = false;
+      if (p.stage === 'sealing') p.stage = 'result';
+      return p;
+    } catch (e) { return null; }
+  }
+
+  function computeScores() {
+    var totals = { E: 0, S: 0, T: 0, J: 0 };
+    var tie = { E: 0, S: 0, T: 0, J: 0 };
+    SCENES.forEach(function (sc) {
+      var pk = state.picks[sc.id];
+      if (!pk) return;
+      totals[sc.axis] += pk.val;
+      if (sc.id >= 9) tie[sc.axis] = pk.val >= 0 ? 1 : -1;
+    });
+    return { totals: totals, tie: tie };
+  }
+
+  function computePrimaryAndAlt() {
+    var res = computeScores();
+    var t = res.totals, tb = res.tie;
+    var axes = [
+      { key: 'E', pos: 'E', neg: 'I' },
+      { key: 'S', pos: 'S', neg: 'N' },
+      { key: 'T', pos: 'T', neg: 'F' },
+      { key: 'J', pos: 'J', neg: 'P' }
+    ];
+    var chars = axes.map(function (a) {
+      var eff = t[a.key] + (tb[a.key] || 0) * 0.05;
+      return eff >= 0 ? a.pos : a.neg;
+    });
+    var primary = chars.join('');
+
+    /* 找最接近中线（绝对值最小）的一条轴翻转，生成「次像」 */
+    var minIdx = 0, minAbs = Infinity;
+    axes.forEach(function (a, i) {
+      var absV = Math.abs(t[a.key]);
+      if (absV < minAbs) { minAbs = absV; minIdx = i; }
+    });
+    var altChars = chars.slice();
+    altChars[minIdx] = (altChars[minIdx] === axes[minIdx].pos) ? axes[minIdx].neg : axes[minIdx].pos;
+    return {
+      primary: primary,
+      alt: altChars.join(''),
+      weakAxis: axes[minIdx].key,
+      weakAbs: minAbs,
+      totals: t,
+      tie: tb
+    };
+  }
+
+  /* 从用户 12 幕选择中提取 2 条最强信号，拼出专属个人化判语 */
+  function buildPersonalEvidence(primaryFigure) {
+    var picked = [];
+    SCENES.forEach(function (sc) {
+      var pk = state.picks[sc.id];
+      if (pk && pk.tag) picked.push({ id: sc.id, abs: Math.abs(pk.val), tag: pk.tag });
+    });
+    picked.sort(function (a, b) { return b.abs - a.abs || a.id - b.id; });
+    if (picked.length >= 2) {
+      return '你在「' + picked[0].tag + '」，又在「' + picked[1].tag + '」——史官顺着这两处落笔，将此刻的你映照在' + primaryFigure + '名下。';
+    }
+    return '史官依你这十二幕的直觉落笔，将此刻的你映照在' + primaryFigure + '名下。';
+  }
+
+  /* 文字三档刻尺描述（拒绝伪精确百分比） */
+  function describeAxis(axisKey, val, tieVal, leftWord, rightWord) {
+    var eff = val + (tieVal || 0) * 0.05;
+    var absV = Math.abs(val);
+    var posPct = Math.round(50 - (val / 6) * 40); // 左极(+6) -> 10%，右极(-6) -> 90%
+    posPct = Math.max(10, Math.min(90, posPct));
+    if (absV <= 1) {
+      return { label: '近乎均衡', win: 'mid', posPct: posPct, isMid: true };
+    }
+    if (eff > 0) {
+      return { label: absV >= 4 ? ('明显偏' + leftWord) : ('略偏' + leftWord), win: 'left', posPct: posPct, isMid: false };
+    }
+    return { label: absV >= 4 ? ('明显偏' + rightWord) : ('略偏' + rightWord), win: 'right', posPct: posPct, isMid: false };
+  }
+
+  /* ==================== DOM 渲染 ==================== */
+  var app = document.getElementById('app');
+  var inkThreadFill = document.getElementById('ink-thread-fill');
+  var themeBtn = document.getElementById('theme-btn');
+  var restartBtn = document.getElementById('restart-btn');
+  var posterModal = document.getElementById('poster-modal');
+  var posterImg = document.getElementById('poster-img');
+  var downloadPosterBtn = document.getElementById('download-poster-btn');
+  var closePosterBtn = document.getElementById('close-poster-btn');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  var lastPosterDataUrl = '';
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function applyChrome() {
+    document.documentElement.setAttribute('data-theme', state.theme === 'ink' ? 'ink' : 'paper');
+    var sc = state.stage === 'play' ? SCENES[state.index].scene : 'dawn';
+    document.documentElement.setAttribute('data-scene', sc);
+    themeBtn.textContent = state.theme === 'ink' ? '暖纸' : '夜读';
+    restartBtn.style.display = state.stage === 'intro' ? 'none' : 'inline-flex';
+    if (state.stage === 'play') {
+      inkThreadFill.style.opacity = '1';
+      var doneCount = Object.keys(state.picks).length;
+      inkThreadFill.style.width = Math.round(((Math.max(doneCount, state.index + 0.35)) / SCENES.length) * 100) + '%';
+    } else {
+      inkThreadFill.style.opacity = '0';
+      inkThreadFill.style.width = '0%';
+    }
+  }
+
+  function renderIntro() {
+    var box = el('section', 'cover');
+    var seal = el('span', 'sb-seal cover-seal-badge', '仍在成长');
+    seal.setAttribute('aria-hidden', 'true');
+    box.appendChild(seal);
+
+    box.appendChild(el('p', 'cover-kicker', '史海浮沉 · 借世观心'));
+    box.appendChild(el('h1', 'cover-title', '史官观心录'));
+    box.appendChild(el('p', 'cover-sub', '十二幕旧日处境 · 历史叙事人格投射'));
+    box.appendChild(el('p', 'cover-prose', '这不是严肃心理量表，而是一场借古照今的直觉体验。只需凭第一反应走过十二幕寻常与两难，合卷之后，史官将依史籍与诗文所载，为你映照此刻最相近的历史人物。'));
+
+    var pref = el('div', 'pref-wrap');
+    pref.appendChild(el('p', 'pref-caption', '终局古人镜像展示偏好'));
+    var tabs = el('div', 'pref-tabs');
+    [
+      { val: 'M', label: '男' },
+      { val: 'F', label: '女' },
+      { val: 'BOTH', label: '两位都看' }
+    ].forEach(function (item) {
+      var gb = el('button', 'pref-btn' + (state.gender === item.val ? ' selected' : ''), item.label);
+      gb.type = 'button';
+      gb.addEventListener('click', function () {
+        state.gender = item.val;
+        saveSession();
+        render();
+      });
+      tabs.appendChild(gb);
+    });
+    pref.appendChild(tabs);
+    box.appendChild(pref);
+
+    var btn = el('button', 'ink-btn', '展卷');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var g = state.gender, th = state.theme;
+      state = createSession(g, th);
+      state.stage = 'play';
+      saveSession();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    box.appendChild(btn);
+
+    if (Object.keys(state.picks).length > 0 && state.stage === 'intro') {
+      var res = el('button', 'ghost-btn', '续读上次未完 · 第' + CN_NUMS[state.index] + '幕');
+      res.type = 'button';
+      res.addEventListener('click', function () {
+        state.stage = 'play';
+        render();
+      });
+      box.appendChild(res);
+    }
+
+    box.appendChild(el('p', 'cover-note', '约 2–3 分钟 · 选「两位都看」将并列呈现男女两位同频古人'));
+
+    var colo = el('footer', 'site-colophon');
+    colo.appendChild(el('em', '', 'Still Becoming'));
+    colo.appendChild(document.createTextNode('仍在成长，尚未定型 · 答题记录仅存本机'));
+    box.appendChild(colo);
+    app.appendChild(box);
+  }
+
+  function advanceFromScene() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    state.transitioning = false;
+    if (state.index >= SCENES.length - 1) {
+      var r = computePrimaryAndAlt();
+      state.resultCode = r.primary;
+      state.stage = 'sealing';
+      saveSession();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      clearTimeout(sealTimer);
+      sealTimer = setTimeout(function () {
+        if (state.stage === 'sealing') {
+          state.stage = 'result';
+          saveSession();
+          render();
+        }
+      }, 650);
+    } else {
+      state.index += 1;
+      saveSession();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function renderPlay() {
+    var sc = SCENES[state.index];
+    var currentPick = state.picks[sc.id] || null;
+    var page = el('article', 'scene-page');
+    page.id = 'active-scene';
+
+    var folio = el('div', 'folio-bar');
+    var fLeft = el('div', 'folio-left');
+    if (state.index > 0) {
+      var backBtn = el('button', 'back-step-btn', '← 上一幕');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', function () {
+        clearTimeout(autoNextTimer);
+        state.transitioning = false;
+        state.index -= 1;
+        saveSession();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      fLeft.appendChild(backBtn);
+    }
+    fLeft.appendChild(el('span', '', sc.stage));
+    folio.appendChild(fLeft);
+    folio.appendChild(el('span', 'folio-num', CN_NUMS[state.index] + ' / 拾贰'));
+    page.appendChild(folio);
+
+    page.appendChild(el('h2', 'scene-title', sc.title));
+    page.appendChild(el('p', 'scene-atmo', sc.atmo));
+    page.appendChild(el('p', 'scene-body', sc.body));
+
+    if (sc.voice) {
+      var vq = el('div', 'voice-quote');
+      vq.appendChild(el('div', 'voice-speaker', sc.voice.speaker));
+      vq.appendChild(el('p', 'voice-line', sc.voice.line));
+      page.appendChild(vq);
+    }
+
+    var list = el('div', 'choice-list');
+    var order = state.orders[sc.id] || ['A', 'B', 'C', 'D'];
+    order.forEach(function (k, idx) {
+      var opt = null;
+      for (var i = 0; i < sc.options.length; i++) {
+        if (sc.options[i].key === k) { opt = sc.options[i]; break; }
+      }
+      if (!opt) return;
+      var cls = 'choice-row';
+      if (currentPick) {
+        cls += (currentPick.key === opt.key) ? ' is-chosen' : ' is-dim';
+      }
+      var row = el('button', cls);
+      row.type = 'button';
+      row.appendChild(el('span', 'choice-idx', OPT_NUMS[idx]));
+      row.appendChild(el('span', 'choice-txt', opt.text));
+      row.addEventListener('click', function () {
+        clearTimeout(autoNextTimer);
+        var prev = state.picks[sc.id];
+        if (prev && prev.key === opt.key) {
+          advanceFromScene();
+          return;
+        }
+        state.picks[sc.id] = {
+          key: opt.key, val: opt.val, text: opt.text,
+          beat: opt.beat, tag: opt.tag, axis: sc.axis
+        };
+        state.transitioning = false;
+        saveSession();
+        render();
+        setTimeout(function () {
+          var b = document.getElementById('beat-bar');
+          if (b && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 40);
+      });
+      list.appendChild(row);
+    });
+    page.appendChild(list);
+
+    if (currentPick) {
+      var beat = el('div', 'beat-bar');
+      beat.id = 'beat-bar';
+      beat.appendChild(el('span', 'beat-text', currentPick.beat));
+      var goNow = el('button', 'beat-next-btn', state.index >= SCENES.length - 1 ? '合卷 · 观心' : '下一幕 →');
+      goNow.type = 'button';
+      goNow.addEventListener('click', function () {
+        clearTimeout(autoNextTimer);
+        advanceFromScene();
+      });
+      beat.appendChild(goNow);
+      page.appendChild(beat);
+    }
+
+    app.appendChild(page);
+  }
+
+  function renderSealing() {
+    var box = el('section', 'sealing-screen');
+    box.appendChild(el('div', 'sealing-stamp', '观心'));
+    box.appendChild(el('p', 'sealing-line', '十二幕已毕 · 合卷落笔'));
+    box.appendChild(el('p', 'sealing-sub', '轻触即可直接展开'));
+    box.addEventListener('click', function () {
+      clearTimeout(sealTimer);
+      state.stage = 'result';
+      saveSession();
+      render();
+    });
+    app.appendChild(box);
+  }
+
+  function renderMirrorBlock(person, roleLabel) {
+    var mb = el('section', 'mirror-block');
+    var top = el('div', 'mirror-top');
+    top.appendChild(el('h3', 'mirror-name', person.figure));
+    var meta = el('div', 'mirror-meta');
+    if (roleLabel) meta.appendChild(el('em', '', roleLabel));
+    meta.appendChild(document.createTextNode(person.era));
+    top.appendChild(meta);
+    mb.appendChild(top);
+
+    mb.appendChild(el('p', 'mirror-quote', person.oneliner));
+
+    var ev = el('div', 'ev-grid');
+    var r1 = el('div', 'ev-row');
+    r1.appendChild(el('span', 'ev-key', '史籍依据'));
+    var r1Val = el('span', '');
+    r1Val.appendChild(el('span', 'src-tier', person.tier));
+    r1Val.appendChild(document.createTextNode(person.source));
+    r1.appendChild(r1Val);
+
+    var r2 = el('div', 'ev-row');
+    r2.appendChild(el('span', 'ev-key', '心性映射'));
+    r2.appendChild(el('span', '', person.inference));
+
+    var r3 = el('div', 'ev-row');
+    r3.appendChild(el('span', 'ev-key', '史官补注'));
+    r3.appendChild(el('span', '', person.caveat));
+
+    ev.appendChild(r1);
+    ev.appendChild(r2);
+    ev.appendChild(r3);
+    mb.appendChild(ev);
+    return mb;
+  }
+
+  /* ==================== 纯前端 Canvas 绘制 3:4 高清宣纸藏书票 ==================== */
+  function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+    var line = '';
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (ctx.measureText(test).width > maxW && line.length > 0) {
+        ctx.fillText(line, x, y);
+        line = text[i];
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) { ctx.fillText(line, x, y); y += lineH; }
+    return y;
+  }
+
+  function generateBookplate(calc, primaryType, altType, evidenceText) {
+    var W = 900, H = 1200;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var isInk = state.theme === 'ink';
+
+    var cBg = isInk ? '#131c26' : '#e7dfd1';
+    var cDeep = isInk ? '#1b2735' : '#dcd2c1';
+    var cInk = isInk ? '#d8d2c4' : '#362f28';
+    var cSoft = isInk ? '#b2b8be' : '#52493f';
+    var cMuted = isInk ? '#939da8' : '#655847';
+    var cAccent = isInk ? '#cf8678' : '#8f4439';
+    var cAccentInk = isInk ? '#131c26' : '#f4eee3';
+    var cTeal = isInk ? '#64b0a4' : '#2e6b62';
+    var cHair = isInk ? 'rgba(216,210,196,0.22)' : 'rgba(54,47,40,0.22)';
+
+    ctx.fillStyle = cBg;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 外框双细线 */
+    ctx.strokeStyle = cHair;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+
+    /* 右上朱红竖印：仍在成长 */
+    ctx.fillStyle = cAccent;
+    ctx.fillRect(W - 114, 72, 42, 134);
+    ctx.fillStyle = cAccentInk;
+    ctx.font = 'bold 20px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.textAlign = 'center';
+    ['仍', '在', '成', '长'].forEach(function (ch, idx) {
+      ctx.fillText(ch, W - 93, 102 + idx * 28);
+    });
+    ctx.textAlign = 'left';
+
+    /* 书眉与标题 */
+    ctx.fillStyle = cTeal;
+    ctx.font = '600 22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('STILL BECOMING · 史官观心录', 76, 106);
+
+    ctx.fillStyle = cInk;
+    ctx.font = 'bold 50px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.fillText('《史官录》', 64, 174);
+
+    ctx.fillStyle = cAccent;
+    ctx.font = 'bold 26px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.fillText(primaryType.title + '   ·   ' + primaryType.axesLabel, 76, 224);
+
+    ctx.fillStyle = cTeal;
+    ctx.fillRect(76, 250, W - 152, 3);
+
+    /* 主古人名 */
+    var figText = state.gender === 'M' ? primaryType.M.figure
+      : (state.gender === 'F' ? primaryType.F.figure : (primaryType.M.figure + '  /  ' + primaryType.F.figure));
+    var eraText = state.gender === 'M' ? primaryType.M.era
+      : (state.gender === 'F' ? primaryType.F.era : (primaryType.M.era + ' · ' + primaryType.F.era));
+    var lineText = state.gender === 'F' ? primaryType.F.oneliner : primaryType.M.oneliner;
+
+    ctx.fillStyle = cMuted;
+    ctx.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('此刻最相近的历史镜像', 76, 304);
+
+    ctx.fillStyle = cInk;
+    ctx.font = 'bold 68px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.fillText(figText, 76, 386);
+
+    ctx.fillStyle = cMuted;
+    ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(eraText, 76, 428);
+
+    /* 一句评语 */
+    ctx.fillStyle = cAccent;
+    ctx.fillRect(76, 456, 4, 68);
+    ctx.fillStyle = cInk;
+    ctx.font = '27px "Songti SC", "Noto Serif SC", Georgia, serif';
+    var y = wrapCanvasText(ctx, lineText, 98, 486, W - 180, 42);
+
+    /* 个人化证据判语块 */
+    y = Math.max(y + 24, 560);
+    ctx.fillStyle = cDeep;
+    ctx.fillRect(76, y, W - 152, 134);
+    ctx.fillStyle = cTeal;
+    ctx.fillRect(76, y, 5, 134);
+    ctx.fillStyle = cSoft;
+    ctx.font = '23px "Songti SC", "Noto Serif SC", Georgia, serif';
+    wrapCanvasText(ctx, evidenceText, 102, y + 42, W - 204, 38);
+
+    /* 四维心性刻尺（文字三档） */
+    y += 176;
+    ctx.fillStyle = cMuted;
+    ctx.font = 'bold 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('四维心性刻尺', 76, y);
+    y += 36;
+
+    var axisDefs = [
+      { axis: 'E', lw: '聚(E)', rw: '独(I)', l: 'E 聚 · 人群生热', r: 'I 独 · 独处蓄力' },
+      { axis: 'S', lw: '实(S)', rw: '远(N)', l: 'S 实 · 眼下实务', r: 'N 远 · 宏观联想' },
+      { axis: 'T', lw: '理(T)', rw: '情(F)', l: 'T 理 · 事理效率', r: 'F 情 · 人心托底' },
+      { axis: 'J', lw: '序(J)', rw: '变(P)', l: 'J 序 · 章法笃定', r: 'P 变 · 随性留白' }
+    ];
+    axisDefs.forEach(function (d) {
+      var info = describeAxis(d.axis, calc.totals[d.axis], calc.tie[d.axis], d.lw, d.rw);
+      ctx.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = info.win === 'left' ? cInk : cMuted;
+      ctx.textAlign = 'left';
+      ctx.fillText(d.l, 76, y);
+
+      ctx.fillStyle = info.isMid ? cTeal : cAccent;
+      ctx.textAlign = 'center';
+      ctx.fillText(info.label, W / 2, y);
+
+      ctx.fillStyle = info.win === 'right' ? cInk : cMuted;
+      ctx.textAlign = 'right';
+      ctx.fillText(d.r, W - 76, y);
+      ctx.textAlign = 'left';
+
+      var tx = 76, tw = W - 152, ty = y + 16;
+      ctx.fillStyle = cDeep;
+      ctx.fillRect(tx, ty, tw, 10);
+      var midX = tx + tw / 2;
+      var dotX = tx + (info.posPct / 100) * tw;
+      ctx.fillStyle = info.isMid ? cTeal : cAccent;
+      ctx.fillRect(Math.min(midX, dotX), ty, Math.abs(dotX - midX), 10);
+      ctx.fillStyle = cHair;
+      ctx.fillRect(midX - 1, ty - 4, 2, 18);
+      ctx.beginPath();
+      ctx.arc(dotX, ty + 5, 9, 0, Math.PI * 2);
+      ctx.fillStyle = info.isMid ? cTeal : cAccent;
+      ctx.fill();
+
+      y += 66;
+    });
+
+    /* 次像一行 + 站点落款 */
+    var altFig = state.gender === 'M' ? altType.M.figure
+      : (state.gender === 'F' ? altType.F.figure : (altType.M.figure + ' / ' + altType.F.figure));
+    if (calc.weakAbs <= 2) {
+      ctx.fillStyle = cSoft;
+      ctx.font = '21px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('另一面的你（次像）：' + altFig + ' · ' + altType.title + '（' + calc.alt + '）', 76, H - 134);
+    }
+
+    ctx.fillStyle = cHair;
+    ctx.fillRect(76, H - 108, W - 152, 1.5);
+    ctx.fillStyle = cMuted;
+    ctx.font = '20px "Songti SC", "Noto Serif SC", Georgia, serif';
+    ctx.fillText('史官所录，只是此刻的你。人如长卷，仍在成长，尚未定型。', 76, H - 70);
+    ctx.textAlign = 'right';
+    ctx.font = 'italic 20px Georgia, serif';
+    ctx.fillStyle = cTeal;
+    ctx.fillText('stillbecoming.cv/game/guanxin', W - 76, H - 70);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function renderResult() {
+    var calc = computePrimaryAndAlt();
+    var t = TYPES[calc.primary] || TYPES.ISFJ;
+    var altT = TYPES[calc.alt] || TYPES.INFJ;
+
+    var primaryFigure = state.gender === 'M' ? t.M.figure
+      : (state.gender === 'F' ? t.F.figure : (t.M.figure + '与' + t.F.figure));
+    var evidenceText = buildPersonalEvidence(primaryFigure);
+
+    var wrap = el('article', 'dossier');
+
+    var head = el('header', 'dossier-head');
+    var seal = el('span', 'sb-seal dossier-seal', '仍在成长');
+    seal.setAttribute('aria-hidden', 'true');
+    head.appendChild(seal);
+    head.appendChild(el('p', 'dossier-kicker', '史海浮沉 · 历史叙事人物志'));
+    head.appendChild(el('h2', 'dossier-title', '《史官录》'));
+    head.appendChild(el('div', 'dossier-axes', t.title + ' · ' + t.axesLabel));
+    wrap.appendChild(head);
+
+    /* 个人化证据判语 */
+    var pv = el('section', 'personal-verdict');
+    pv.appendChild(el('span', 'pv-tag', '史官观行录'));
+    pv.appendChild(document.createTextNode(evidenceText));
+    wrap.appendChild(pv);
+
+    /* 主像古人 */
+    if (state.gender === 'M') {
+      wrap.appendChild(renderMirrorBlock(t.M, '主像 · 同频古人'));
+    } else if (state.gender === 'F') {
+      wrap.appendChild(renderMirrorBlock(t.F, '主像 · 同频古人'));
+    } else {
+      wrap.appendChild(renderMirrorBlock(t.M, '主像 · 男'));
+      wrap.appendChild(renderMirrorBlock(t.F, '主像 · 女'));
+    }
+
+    /* 次像（另一面的你）：仅当最弱轴接近中线时才显示 */
+    var showAlt = calc.weakAbs <= 2;
+    var altBox = el('section', 'alt-box');
+    altBox.appendChild(el('p', 'alt-head', '另一面的你 · 次像参考'));
+    var altWho = state.gender === 'M' ? altT.M.figure
+      : (state.gender === 'F' ? altT.F.figure : (altT.M.figure + ' / ' + altT.F.figure));
+    var altP = el('p', 'alt-body');
+    altP.appendChild(document.createTextNode('你的性格并非单一模板。在最接近中线的一维上，你同样藏着 '));
+    altP.appendChild(el('strong', '', altWho));
+    altP.appendChild(document.createTextNode('（' + altT.title + ' · ' + calc.alt + '）的气质——' + (state.gender === 'F' ? altT.F.oneliner : altT.M.oneliner)));
+    altBox.appendChild(altP);
+    if (showAlt) wrap.appendChild(altBox);
+
+    /* 四维心性刻尺（文字三档，取消伪精确百分比） */
+    var dimSec = el('section', 'section-block');
+    dimSec.appendChild(el('h3', 'section-cap', '四维心性刻尺'));
+    [
+      { axis: 'E', lw: '聚(E)', rw: '独(I)', l: 'E 聚 · 人群生热', r: 'I 独 · 独处蓄力' },
+      { axis: 'S', lw: '实(S)', rw: '远(N)', l: 'S 实 · 眼下实务', r: 'N 远 · 宏观联想' },
+      { axis: 'T', lw: '理(T)', rw: '情(F)', l: 'T 理 · 事理效率', r: 'F 情 · 人心托底' },
+      { axis: 'J', lw: '序(J)', rw: '变(P)', l: 'J 序 · 章法笃定', r: 'P 变 · 随性留白' }
+    ].forEach(function (d) {
+      var info = describeAxis(d.axis, calc.totals[d.axis], calc.tie[d.axis], d.lw, d.rw);
+      var row = el('div', 'scale-row');
+      var top = el('div', 'scale-top');
+      top.appendChild(el('span', 'scale-side' + (info.win === 'left' ? ' win' : ''), d.l));
+      top.appendChild(el('span', 'scale-badge' + (info.isMid ? ' mid' : ''), info.label));
+      top.appendChild(el('span', 'scale-side' + (info.win === 'right' ? ' win' : ''), d.r));
+      row.appendChild(top);
+
+      var track = el('div', 'scale-track');
+      track.appendChild(el('div', 'scale-mid'));
+      var fill = el('div', 'scale-fill' + (info.isMid ? ' mid' : ''));
+      if (info.posPct <= 50) {
+        fill.style.left = info.posPct + '%';
+        fill.style.width = (50 - info.posPct) + '%';
+      } else {
+        fill.style.left = '50%';
+        fill.style.width = (info.posPct - 50) + '%';
+      }
+      track.appendChild(fill);
+      var dot = el('div', 'scale-dot' + (info.isMid ? ' mid' : ''));
+      dot.style.left = info.posPct + '%';
+      track.appendChild(dot);
+      row.appendChild(track);
+      dimSec.appendChild(row);
+    });
+    dimSec.appendChild(el('p', 'scale-note', '刻尺反映本次十二幕情境下的相对倾向（参考维度：' + calc.primary + '），不代表绝对能力或固定标签。'));
+    wrap.appendChild(dimSec);
+
+    var s1 = el('section', 'section-block');
+    s1.appendChild(el('h3', 'section-cap', '外人眼中的你'));
+    s1.appendChild(el('p', 'prose-p', t.surface));
+    s1.appendChild(el('p', 'prose-tags', t.tags.join('  ·  ')));
+    wrap.appendChild(s1);
+
+    var s2 = el('section', 'section-block');
+    s2.appendChild(el('h3', 'section-cap', '史官看穿的底色'));
+    s2.appendChild(el('p', 'prose-p', t.shadow));
+    s2.appendChild(el('p', 'dossier-motto', '史官所录，只是此刻的你。人如长卷，仍在成长，尚未定型。'));
+    s2.appendChild(el('p', 'disclaimer', '注：本体验为历史叙事人格投射，非临床心理测量工具；古人未曾接受现代测验，历史镜像仅基于史籍与诗文所载言行作文学性映照。'));
+    wrap.appendChild(s2);
+
+    /* 操作区：保存 3:4 藏书票图 + 复制文字（带网址） + 重展 */
+    var actions = el('div', 'dossier-actions');
+    var posterBtn = el('button', 'ink-btn', '生成 3:4 宣纸藏书票（保存分享）');
+    posterBtn.type = 'button';
+    posterBtn.addEventListener('click', function () {
+      try {
+        lastPosterDataUrl = generateBookplate(calc, t, altT, evidenceText);
+        posterImg.src = lastPosterDataUrl;
+        posterModal.classList.add('open');
+      } catch (e) {
+        showToast('生成图片失败，请直接截图保存');
+      }
+    });
+
+    var copyBtn = el('button', 'outline-btn', '复制文字版');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', function () {
+      var who = state.gender === 'M' ? t.M.figure
+        : (state.gender === 'F' ? t.F.figure : (t.M.figure + ' / ' + t.F.figure));
+      var shareLines = [
+        '【史官观心录 · 我的历史镜像】',
+        '主像：' + who + '（' + t.title + ' · ' + t.axesLabel + '）'
+      ];
+      if (showAlt) shareLines.push('次像：' + altWho + '（' + altT.title + ' · ' + calc.alt + '）');
+      shareLines.push(
+        evidenceText,
+        '史官所录，只是此刻的你。人如长卷，仍在成长，尚未定型。',
+        '体验地址：https://stillbecoming.cv/game/guanxin/'
+      );
+      var shareText = shareLines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(function () { showToast('已复制（含主站链接）'); }, function () { fallbackCopy(shareText); });
+      } else {
+        fallbackCopy(shareText);
+      }
+    });
+
+    var againBtn = el('button', 'outline-btn', '重展一卷');
+    againBtn.type = 'button';
+    againBtn.addEventListener('click', function () {
+      clearTimeout(autoNextTimer);
+      clearTimeout(sealTimer);
+      var g = state.gender, th = state.theme;
+      state = createSession(g, th);
+      state.stage = 'intro';
+      saveSession();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    actions.appendChild(posterBtn);
+    actions.appendChild(copyBtn);
+    actions.appendChild(againBtn);
+    wrap.appendChild(actions);
+
+    var endColo = el('footer', 'site-colophon');
+    endColo.appendChild(el('em', '', 'Still Becoming'));
+    endColo.appendChild(document.createTextNode('仍在成长，尚未定型 · 史官观心录'));
+    wrap.appendChild(endColo);
+    app.appendChild(wrap);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('已复制（含主站链接）'); } catch (e) { showToast('复制失败，请手动选中'); }
+    document.body.removeChild(ta);
+  }
+
+  downloadPosterBtn.addEventListener('click', function () {
+    if (!lastPosterDataUrl) return;
+    var a = document.createElement('a');
+    a.href = lastPosterDataUrl;
+    a.download = '史官观心录_藏书票.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('已触发图片下载');
+  });
+  closePosterBtn.addEventListener('click', function () { posterModal.classList.remove('open'); });
+  posterModal.addEventListener('click', function (e) { if (e.target === posterModal) posterModal.classList.remove('open'); });
+
+  themeBtn.addEventListener('click', function () {
+    state.theme = state.theme === 'ink' ? 'paper' : 'ink';
+    saveSession();
+    applyChrome();
+  });
+
+  var armed = false, armTimer = null;
+  restartBtn.addEventListener('click', function () {
+    if (!armed) {
+      armed = true;
+      restartBtn.textContent = '确认重来';
+      restartBtn.classList.add('active');
+      clearTimeout(armTimer);
+      armTimer = setTimeout(function () {
+        armed = false; restartBtn.textContent = '重来'; restartBtn.classList.remove('active');
+      }, 3000);
+      return;
+    }
+    armed = false; restartBtn.textContent = '重来'; restartBtn.classList.remove('active');
+    clearTimeout(autoNextTimer);
+    clearTimeout(sealTimer);
+    var g = state.gender, th = state.theme;
+    state = createSession(g, th);
+    saveSession();
+    render();
+  });
+
+  function render() {
+    applyChrome();
+    app.innerHTML = '';
+    if (state.stage === 'intro') renderIntro();
+    else if (state.stage === 'play') renderPlay();
+    else if (state.stage === 'sealing') renderSealing();
+    else if (state.stage === 'result') renderResult();
+  }
+
+  var initialTheme = 'paper';
+  try { if (localStorage.getItem('theme') === 'dark') initialTheme = 'ink'; } catch (e) {}
+  state = loadSession() || createSession('BOTH', initialTheme);
+  render();
+})();
+</script>
+</body>
+</html>
